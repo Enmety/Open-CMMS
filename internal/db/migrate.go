@@ -1,0 +1,348 @@
+package db
+
+import (
+	"database/sql"
+	"fmt"
+	"time"
+)
+
+const schemaV1 = `
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  version INTEGER PRIMARY KEY,
+  applied_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK(role IN ('Admin','Tech','Viewer')),
+  perm_view_assets INTEGER NOT NULL DEFAULT 1,
+  perm_edit_custom_fields INTEGER NOT NULL DEFAULT 0,
+  perm_manage_work_orders INTEGER NOT NULL DEFAULT 0,
+  perm_approve_pms INTEGER NOT NULL DEFAULT 0,
+  perm_export_reports INTEGER NOT NULL DEFAULT 0,
+  totp_secret TEXT,
+  totp_enabled INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  pending_totp INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS api_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  token_prefix TEXT NOT NULL,
+  scopes TEXT NOT NULL DEFAULT 'read',
+  created_by INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL,
+  last_used_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_id INTEGER,
+  actor_name TEXT,
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT,
+  details TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TRIGGER IF NOT EXISTS audit_log_no_update
+BEFORE UPDATE ON audit_log
+BEGIN
+  SELECT RAISE(ABORT, 'audit_log is append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS audit_log_no_delete
+BEFORE DELETE ON audit_log
+BEGIN
+  SELECT RAISE(ABORT, 'audit_log is append-only');
+END;
+
+CREATE TABLE IF NOT EXISTS locations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'room',
+  parent_id INTEGER REFERENCES locations(id),
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS vendors (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  contact_name TEXT,
+  phone TEXT,
+  email TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS assets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'equipment',
+  parent_asset_id INTEGER REFERENCES assets(id),
+  location_id INTEGER REFERENCES locations(id),
+  status TEXT NOT NULL DEFAULT 'operational',
+  mac TEXT,
+  ip TEXT,
+  serial TEXT,
+  license_info TEXT,
+  custom_fields TEXT NOT NULL DEFAULT '{}',
+  fixture_layout TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS work_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  number TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  description TEXT,
+  asset_id INTEGER REFERENCES assets(id),
+  location_id INTEGER REFERENCES locations(id),
+  priority TEXT NOT NULL DEFAULT 'normal',
+  status TEXT NOT NULL DEFAULT 'open',
+  assignee_id INTEGER REFERENCES users(id),
+  labor_hours REAL NOT NULL DEFAULT 0,
+  cost REAL NOT NULL DEFAULT 0,
+  is_pm INTEGER NOT NULL DEFAULT 0,
+  pm_schedule_id INTEGER,
+  inspect_first INTEGER NOT NULL DEFAULT 0,
+  inspection_notes TEXT,
+  custom_fields TEXT NOT NULL DEFAULT '{}',
+  due_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  closed_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS pm_schedules (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  asset_id INTEGER REFERENCES assets(id),
+  location_id INTEGER REFERENCES locations(id),
+  inspect_first INTEGER NOT NULL DEFAULT 1,
+  interval_days INTEGER NOT NULL DEFAULT 30,
+  wear_notes TEXT,
+  next_due TEXT NOT NULL,
+  last_inspected TEXT,
+  checklist TEXT NOT NULL DEFAULT '[]',
+  approved INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS parts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  sku TEXT,
+  vendor_id INTEGER REFERENCES vendors(id),
+  qty_on_hand REAL NOT NULL DEFAULT 0,
+  unit_cost REAL NOT NULL DEFAULT 0,
+  manufacturer_life_days INTEGER,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS part_usages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  part_id INTEGER NOT NULL REFERENCES parts(id),
+  work_order_id INTEGER REFERENCES work_orders(id),
+  asset_id INTEGER REFERENCES assets(id),
+  qty REAL NOT NULL DEFAULT 1,
+  installed_at TEXT,
+  removed_at TEXT,
+  actual_life_days INTEGER,
+  notes TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS custom_field_defs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity TEXT NOT NULL CHECK(entity IN ('asset','work_order')),
+  field_key TEXT NOT NULL,
+  label TEXT NOT NULL,
+  field_type TEXT NOT NULL DEFAULT 'text',
+  hidden INTEGER NOT NULL DEFAULT 0,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(entity, field_key)
+);
+
+CREATE TABLE IF NOT EXISTS org_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_locations_parent ON locations(parent_id);
+CREATE INDEX IF NOT EXISTS idx_assets_parent ON assets(parent_asset_id);
+CREATE INDEX IF NOT EXISTS idx_assets_location ON assets(location_id);
+CREATE INDEX IF NOT EXISTS idx_wo_status ON work_orders(status);
+CREATE INDEX IF NOT EXISTS idx_wo_asset ON work_orders(asset_id);
+CREATE INDEX IF NOT EXISTS idx_pm_due ON pm_schedules(next_due);
+CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
+`
+
+func Migrate(sqlDB *sql.DB) error {
+	if _, err := sqlDB.Exec(schemaV1); err != nil {
+		return fmt.Errorf("migrate v1: %w", err)
+	}
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 1`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		if _, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (1, ?)`, time.Now().UTC().Format(time.RFC3339)); err != nil {
+			return err
+		}
+	}
+	if err := migrateV2(sqlDB); err != nil {
+		return err
+	}
+	if err := migrateV3(sqlDB); err != nil {
+		return err
+	}
+	if err := migrateV4(sqlDB); err != nil {
+		return err
+	}
+	return migrateV5(sqlDB)
+}
+
+const schemaV2 = `
+CREATE TABLE IF NOT EXISTS site_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  filename TEXT NOT NULL,
+  original_name TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  building TEXT,
+  floor TEXT,
+  room TEXT,
+  asset_name TEXT,
+  asset_id INTEGER REFERENCES assets(id),
+  pin_id TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_photos_building ON site_photos(building);
+`
+
+func migrateV2(sqlDB *sql.DB) error {
+	if _, err := sqlDB.Exec(schemaV2); err != nil {
+		return fmt.Errorf("migrate v2: %w", err)
+	}
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 2`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (2, ?)`, time.Now().UTC().Format(time.RFC3339))
+		return err
+	}
+	return nil
+}
+
+func migrateV3(sqlDB *sql.DB) error {
+	if err := addColumn(sqlDB, "locations", "color", "TEXT"); err != nil {
+		return fmt.Errorf("migrate v3 locations.color: %w", err)
+	}
+	if err := addColumn(sqlDB, "custom_field_defs", "category", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v3 custom_field_defs.category: %w", err)
+	}
+	_, _ = sqlDB.Exec(`UPDATE custom_field_defs SET category='it' WHERE field_key IN ('assigned_role','os','battery_installed') AND (category='' OR category IS NULL)`)
+	_, _ = sqlDB.Exec(`UPDATE custom_field_defs SET category='all' WHERE field_key IN ('warranty_ends','parts_on_hand') AND (category='' OR category IS NULL)`)
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 3`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (3, ?)`, time.Now().UTC().Format(time.RFC3339))
+		return err
+	}
+	return nil
+}
+
+func addColumn(sqlDB *sql.DB, table, column, decl string) error {
+	rows, err := sqlDB.Query(`PRAGMA table_info(` + table + `)`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid int
+		var name, ctype string
+		var notnull, pk int
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
+			return err
+		}
+		if name == column {
+			return nil
+		}
+	}
+	_, err = sqlDB.Exec(`ALTER TABLE ` + table + ` ADD COLUMN ` + column + ` ` + decl)
+	return err
+}
+
+func migrateV4(sqlDB *sql.DB) error {
+	if err := addColumn(sqlDB, "users", "teams_email", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v4 users.teams_email: %w", err)
+	}
+	if err := addColumn(sqlDB, "users", "slack_handle", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v4 users.slack_handle: %w", err)
+	}
+	if err := addColumn(sqlDB, "assets", "external_source", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v4 assets.external_source: %w", err)
+	}
+	if err := addColumn(sqlDB, "assets", "external_id", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v4 assets.external_id: %w", err)
+	}
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 4`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (4, ?)`, time.Now().UTC().Format(time.RFC3339))
+		return err
+	}
+	return nil
+}
+
+func migrateV5(sqlDB *sql.DB) error {
+	if err := addColumn(sqlDB, "users", "must_change_password", "INTEGER NOT NULL DEFAULT 0"); err != nil {
+		return fmt.Errorf("migrate v5 users.must_change_password: %w", err)
+	}
+	if err := addColumn(sqlDB, "users", "permissions_json", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v5 users.permissions_json: %w", err)
+	}
+	if err := addColumn(sqlDB, "users", "login_enabled", "INTEGER NOT NULL DEFAULT 1"); err != nil {
+		return fmt.Errorf("migrate v5 users.login_enabled: %w", err)
+	}
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 5`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (5, ?)`, time.Now().UTC().Format(time.RFC3339))
+		return err
+	}
+	return nil
+}

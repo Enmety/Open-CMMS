@@ -1,0 +1,85 @@
+name: Sample Facility Media Studio & Shop
+version: "1.0"
+locations:
+  - id: 1
+    name: Media Studio Building
+    kind: building
+  - id: 2
+    name: Edit Suite A
+    kind: room
+    parent_id: 1
+  - id: 3
+    name: Media Hallway
+    kind: area
+    parent_id: 1
+  - id: 4
+    name: Shop Building
+    kind: building
+  - id: 5
+    name: Shop Bay 1
+    kind: room
+    parent_id: 4
+vendors:
+  - id: 1
+    name: Northline Supply
+    contact_name: Alex Rivera
+    email: parts@example.test
+assets:
+  - id: 1
+    name: EDIT-WS-01
+    kind: workstation
+    location_id: 2
+    status: operational
+    mac: "02:00:00:00:00:11"
+    ip: "10.10.4.11"
+    serial: WS-1001
+    license_info: Edit Suite license active (sample)
+    custom_fields:
+      assigned_role: Suite A lead
+  - id: 2
+    name: Hallway Overhead Fixtures
+    kind: equipment
+    location_id: 3
+    status: watch
+    fixture_layout:
+      title: Media Hallway · 10 overhead fixtures
+      pins:
+        - {id: L-01, label: L-01, x: 10, y: 20, status: working}
+        - {id: L-02, label: L-02, x: 28, y: 20, status: working}
+        - {id: L-03, label: L-03, x: 46, y: 20, status: working}
+        - {id: L-04, label: L-04, x: 64, y: 20, status: flickering}
+        - {id: L-05, label: L-05, x: 82, y: 20, status: working}
+        - {id: L-06, label: L-06, x: 10, y: 62, status: working}
+        - {id: L-07, label: L-07, x: 28, y: 62, status: flickering}
+        - {id: L-08, label: L-08, x: 46, y: 62, status: out}
+        - {id: L-09, label: L-09, x: 64, y: 62, status: working}
+        - {id: L-10, label: L-10, x: 82, y: 62, status: working}
+  - id: 3
+    name: SHOP-COMPRESSOR-01
+    kind: equipment
+    location_id: 5
+    status: operational
+    serial: CMP-88
+parts:
+  - name: HVAC intake filter
+    sku: FLT-20x25
+    vendor_id: 1
+    qty_on_hand: 8
+    unit_cost: 18
+    manufacturer_life_days: 90
+pm_schedules:
+  - name: Hallway fixture inspect
+    asset_id: 2
+    location_id: 3
+    inspect_first: true
+    interval_days: 30
+    next_due: "2026-12-30"
+    checklist:
+      - Walk L-01 to L-10
+      - Inspect ballast before replacing a bulb
+custom_field_defs:
+  - entity: asset
+    field_key: assigned_role
+    label: Assigned role
+    field_type: text
+    sort_order: 0

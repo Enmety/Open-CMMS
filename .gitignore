@@ -1,0 +1,29 @@
+# Runtime data (SQLite database, photos, logs)
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Backups (note: the Go source package internal/backup/ is tracked)
+/backups/
+*.cmms.enc
+*.bak
+
+# Build output and binaries
+/bin/
+/dist/
+/cmms
+/cmms.exe
+*.exe
+
+# Persona / QA run output
+runs/
+coverage.out
+
+# Local secrets
+.env
+.env.*
+
+# OS noise
+.DS_Store

@@ -1,0 +1,15 @@
+services:
+  cmms:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - cmms-data:/data
+    environment:
+      CMMS_ADDR: ":8080"
+      CMMS_DATA: /data
+      CMMS_SEED_DEMO: "true"
+    restart: unless-stopped
+
+volumes:
+  cmms-data:
