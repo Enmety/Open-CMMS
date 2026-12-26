@@ -52,19 +52,29 @@ We spent the work to put those pieces in **one local app** that installs in minu
 
 ## See it in action
 
-| Walkthrough Wizard: Search for Existing Assets | KPI dashboard with the Share menu |
+| Work Orders · List View | Work Orders · Column View |
 | --- | --- |
-| ![Welcome Wizard step 4, Search for Existing Assets, offering Try Demo Campus Scan and Configure UniFi Controller](docs/screenshots/wizard-unifi.png) | ![KPI dashboard with the Share menu open: Email KPI Summary, Copy Summary, Save PDF, Send to Teams / Messaging, Windows Share Sheet](docs/screenshots/kpi-share.png) |
-| **Step 4 of the Welcome Wizard offers a safe demo scan before you touch a real controller.** | **Share the numbers with the boss in one click — email, PDF, chat, or the Windows Share Sheet.** |
+| ![Work Orders List View with Print and Advance actions clearly separated, dark-navy sidebar, Sample Facility](docs/screenshots/work-orders-list.png) | ![Work Orders Column (Kanban) View with Open, In Progress, On Hold, and Done columns](docs/screenshots/work-orders-kanban.png) |
+| **List View keeps Print and Advance side-by-side — no overlap, no clipped controls.** | **Column View boards every status so you can Advance a job without leaving the board.** |
 
-| User Permissions popup | PM Schedules & Parts Inventory |
+| Work Orders · Calendar View | KPI dashboard with the Share menu |
 | --- | --- |
-| ![User Permissions popup with Administrator, Power User, Technician, and Requester presets, a View/Add/Edit/Delete grid, and feature switches](docs/screenshots/permissions-modal.png) | ![Inspect-first PM Schedules with gear and trash icon buttons, above the Parts Inventory table](docs/screenshots/floorplan-and-pm.png) |
-| **Role presets fill the grid in one click. Then fine-tune any box or switch.** | **Inspect-first PMs with quick gear and trash buttons, right above parts on hand.** |
+| ![Work Orders Calendar View showing due dates across the month for Sample Facility](docs/screenshots/work-orders-calendar.png) | ![Analytics KPI dashboard with the Share menu open: Email KPI Summary, Copy Summary, Save PDF, Send to Teams / Messaging, Windows Share Sheet](docs/screenshots/kpi-share.png) |
+| **Calendar View pins due Work Orders and upcoming PMs on the month grid.** | **Share the numbers with the boss in one click — email, PDF, chat, or the Windows Share Sheet.** |
 
-| First-run Welcome Wizard | Assets & Map |
+| Walkthrough Wizard: Search for Existing Assets | User Permissions popup |
 | --- | --- |
-| ![Welcome Wizard showing the Homestead Personal starter template](docs/screenshots/01-welcome-wizard-homestead.png) | ![Assets and Map view with buildings, rooms, and equipment](docs/screenshots/02-dashboard-homestead.png) |
+| ![Welcome Wizard step 4, Search for Existing Assets, offering Try Demo Campus Scan and Configure UniFi Controller](docs/screenshots/wizard-unifi.png) | ![User Permissions popup with Administrator, Power User, Technician, and Requester presets, a View/Add/Edit/Delete grid, and feature switches](docs/screenshots/permissions-modal.png) |
+| **Step 4 of the Welcome Wizard offers a safe demo scan before you touch a real controller.** | **Role presets fill the grid in one click. Then fine-tune any box or switch.** |
+
+| Inspect-first PM Schedules | People & Teams |
+| --- | --- |
+| ![Inspect-first PM Schedules with Log Inspect, Approve, gear, and trash actions](docs/screenshots/floorplan-and-pm.png) | ![People and Teams users matrix with role presets and permissions actions](docs/screenshots/people-teams.png) |
+| **Inspect-first PMs with Log Inspect, Approve, and quick gear / trash buttons.** | **Users, role presets, and permissions in one place — Sample Facility demo accounts.** |
+
+| First-run Welcome Wizard | Assets tree |
+| --- | --- |
+| ![Welcome Wizard showing the Homestead Personal starter template](docs/screenshots/01-welcome-wizard-homestead.png) | ![Assets view with buildings, rooms, and equipment for Sample Facility](docs/screenshots/02-dashboard-homestead.png) |
 
 | Game-style hover cards | 16 languages |
 | --- | --- |
