@@ -62,7 +62,7 @@ func (s *Store) DeleteLocation(id int64) error {
 }
 
 func (s *Store) ListVendors() ([]models.Vendor, error) {
-	rows, err := s.db().Query(`SELECT id, name, contact_name, phone, email, notes, created_at, updated_at FROM vendors ORDER BY name`)
+	rows, err := s.db().Query(`SELECT id, name, contact_name, phone, email, specialties, notes, created_at, updated_at FROM vendors ORDER BY name`)
 	if err != nil {
 		return nil, err
 	}
@@ -70,13 +70,14 @@ func (s *Store) ListVendors() ([]models.Vendor, error) {
 	var out []models.Vendor
 	for rows.Next() {
 		var v models.Vendor
-		var contact, phone, email, notes sql.NullString
-		if err := rows.Scan(&v.ID, &v.Name, &contact, &phone, &email, &notes, &v.CreatedAt, &v.UpdatedAt); err != nil {
+		var contact, phone, email, specialties, notes sql.NullString
+		if err := rows.Scan(&v.ID, &v.Name, &contact, &phone, &email, &specialties, &notes, &v.CreatedAt, &v.UpdatedAt); err != nil {
 			return nil, err
 		}
 		v.ContactName = scanNullString(contact)
 		v.Phone = scanNullString(phone)
 		v.Email = scanNullString(email)
+		v.Specialties = scanNullString(specialties)
 		v.Notes = scanNullString(notes)
 		out = append(out, v)
 	}
@@ -88,8 +89,8 @@ func (s *Store) ListVendors() ([]models.Vendor, error) {
 
 func (s *Store) CreateVendor(v models.Vendor) (models.Vendor, error) {
 	ts := now()
-	res, err := s.db().Exec(`INSERT INTO vendors(name, contact_name, phone, email, notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?)`,
-		v.Name, v.ContactName, v.Phone, v.Email, v.Notes, ts, ts)
+	res, err := s.db().Exec(`INSERT INTO vendors(name, contact_name, phone, email, specialties, notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)`,
+		v.Name, v.ContactName, v.Phone, v.Email, v.Specialties, v.Notes, ts, ts)
 	if err != nil {
 		return v, err
 	}
@@ -99,8 +100,8 @@ func (s *Store) CreateVendor(v models.Vendor) (models.Vendor, error) {
 }
 
 func (s *Store) UpdateVendor(v models.Vendor) error {
-	_, err := s.db().Exec(`UPDATE vendors SET name=?, contact_name=?, phone=?, email=?, notes=?, updated_at=? WHERE id=?`,
-		v.Name, v.ContactName, v.Phone, v.Email, v.Notes, now(), v.ID)
+	_, err := s.db().Exec(`UPDATE vendors SET name=?, contact_name=?, phone=?, email=?, specialties=?, notes=?, updated_at=? WHERE id=?`,
+		v.Name, v.ContactName, v.Phone, v.Email, v.Specialties, v.Notes, now(), v.ID)
 	return err
 }
 
@@ -426,7 +427,7 @@ func (s *Store) UpdatePM(p models.PMSchedule) error {
 }
 
 func (s *Store) ListParts() ([]models.Part, error) {
-	rows, err := s.db().Query(`SELECT id, name, sku, vendor_id, qty_on_hand, unit_cost, manufacturer_life_days, notes, created_at, updated_at FROM parts ORDER BY name`)
+	rows, err := s.db().Query(`SELECT id, name, sku, vendor_id, qty_on_hand, unit_cost, reorder_level, manufacturer_life_days, notes, created_at, updated_at FROM parts ORDER BY name`)
 	if err != nil {
 		return nil, err
 	}
@@ -437,7 +438,7 @@ func (s *Store) ListParts() ([]models.Part, error) {
 		var sku, notes sql.NullString
 		var vendor sql.NullInt64
 		var life sql.NullInt64
-		if err := rows.Scan(&p.ID, &p.Name, &sku, &vendor, &p.QtyOnHand, &p.UnitCost, &life, &notes, &p.CreatedAt, &p.UpdatedAt); err != nil {
+		if err := rows.Scan(&p.ID, &p.Name, &sku, &vendor, &p.QtyOnHand, &p.UnitCost, &p.ReorderLevel, &life, &notes, &p.CreatedAt, &p.UpdatedAt); err != nil {
 			return nil, err
 		}
 		p.SKU = scanNullString(sku)
@@ -461,8 +462,8 @@ func (s *Store) CreatePart(p models.Part) (models.Part, error) {
 	if p.ManufacturerLifeDays != nil {
 		life = *p.ManufacturerLifeDays
 	}
-	res, err := s.db().Exec(`INSERT INTO parts(name, sku, vendor_id, qty_on_hand, unit_cost, manufacturer_life_days, notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)`,
-		p.Name, p.SKU, nullInt(p.VendorID), p.QtyOnHand, p.UnitCost, life, p.Notes, ts, ts)
+	res, err := s.db().Exec(`INSERT INTO parts(name, sku, vendor_id, qty_on_hand, unit_cost, reorder_level, manufacturer_life_days, notes, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)`,
+		p.Name, p.SKU, nullInt(p.VendorID), p.QtyOnHand, p.UnitCost, p.ReorderLevel, life, p.Notes, ts, ts)
 	if err != nil {
 		return p, err
 	}
@@ -476,8 +477,8 @@ func (s *Store) UpdatePart(p models.Part) error {
 	if p.ManufacturerLifeDays != nil {
 		life = *p.ManufacturerLifeDays
 	}
-	_, err := s.db().Exec(`UPDATE parts SET name=?, sku=?, vendor_id=?, qty_on_hand=?, unit_cost=?, manufacturer_life_days=?, notes=?, updated_at=? WHERE id=?`,
-		p.Name, p.SKU, nullInt(p.VendorID), p.QtyOnHand, p.UnitCost, life, p.Notes, now(), p.ID)
+	_, err := s.db().Exec(`UPDATE parts SET name=?, sku=?, vendor_id=?, qty_on_hand=?, unit_cost=?, reorder_level=?, manufacturer_life_days=?, notes=?, updated_at=? WHERE id=?`,
+		p.Name, p.SKU, nullInt(p.VendorID), p.QtyOnHand, p.UnitCost, p.ReorderLevel, life, p.Notes, now(), p.ID)
 	return err
 }
 

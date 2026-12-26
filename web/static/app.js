@@ -63,17 +63,38 @@ const DEFAULT_PREFS = {
   panels: { kpis: true, trends: true, failing: true, burn: true, life: true },
   modules: {},
   chartRange: "1M",
+  woViewMode: "list",
+  woPageSize: 25,
 };
 
+function loadUIPrefs() {
+  try {
+    const rows = Number(localStorage.getItem("cmms.woPageSize") || DEFAULT_PREFS.woPageSize);
+    const mode = localStorage.getItem("cmms.woViewMode") || DEFAULT_PREFS.woViewMode;
+    return {
+      woPageSize: [10, 25, 50, 100].includes(rows) ? rows : 25,
+      woViewMode: ["list", "kanban", "calendar"].includes(mode) ? mode : "list",
+    };
+  } catch {
+    return { woPageSize: 25, woViewMode: "list" };
+  }
+}
+
 const state = {
-  user: null, org: "Sample Facility", theme: "bright", view: "cockpit",
+  user: null, org: "Sample Facility", theme: "bright", view: "work",
   layout: { panels: { ...DEFAULT_PREFS.panels } },
   prefs: loadPrefs(),
   locations: [], assets: [], vendors: [], workOrders: [], pms: [], parts: [], usages: [],
+  requests: [], pendingRequestCount: 0, meters: [], categories: [], files: [],
   storageInfo: null, assignees: [], messagingCfg: null, unifiInfo: null, unifiScan: null, kpiShareOpen: false, highlightWOId: null,
   analytics: null, users: [], audit: [], tokens: [], fields: [], photos: [], campus: { buildings: [] },
-  selectedAsset: null, selectedPin: null, selectedCampusPin: null,
-  woFilter: "all", flash: "", error: "", needTotp: false, totpSetup: null,
+  selectedAsset: null, selectedPin: null, selectedCampusPin: null, selectedMeter: null,
+  woFilter: "all", woSearch: "", woSort: { key: "id", dir: "desc" },
+  woStatusFilter: [], woPriorityFilter: [],
+  woPage: 1, woPageSize: loadUIPrefs().woPageSize, woViewMode: loadUIPrefs().woViewMode,
+  calMonth: new Date(),
+  sidebarOpen: false, accountMenuOpen: false,
+  flash: "", error: "", needTotp: false, totpSetup: null,
   hubOpen: false, hubTab: "general", wizardOpen: false, wizardStep: 1, wizardPick: "campus",
   wizardStart: "demo", wizardFacility: "", includeWorkOrders: false, backupPass: "", tourProgress: {},
   wizardCompleted: false, locationCount: 0, assetCount: 0, printPack: null,
@@ -81,6 +102,24 @@ const state = {
   chart: null, burnChartObj: null, campusMap: null,
   campusCam: { yaw: 0.7, zoom: 1, rotate: true, building: null, floor: "Roof" },
 };
+
+const NAV_ITEMS = [
+  { id: "work", labelKey: "nav.work_orders", fallback: "Work Orders", tip: "tips.nav_work", badge: "wo" },
+  { id: "pm", labelKey: "nav.pm", fallback: "Preventive Maintenance", tip: "tips.nav_work" },
+  { id: "analytics", labelKey: "nav.analytics", fallback: "Analytics", tip: "tips.nav_cockpit" },
+  { id: "requests", labelKey: "nav.requests", fallback: "Requests", tip: "tips.nav_work", badge: "req" },
+  { id: "assets", labelKey: "nav.assets", fallback: "Assets", tip: "tips.nav_assets" },
+  { id: "locations", labelKey: "nav.locations", fallback: "Locations", tip: "tips.nav_assets" },
+  { id: "parts", labelKey: "nav.parts", fallback: "Parts / Inventory", tip: "tips.nav_work" },
+  { id: "meters", labelKey: "nav.meters", fallback: "Meters", tip: "tips.nav_assets" },
+  { id: "people", labelKey: "nav.people", fallback: "People & Teams", tip: "tips.nav_team" },
+  { id: "vendors", labelKey: "nav.vendors", fallback: "Vendors & Contractors", tip: "tips.nav_team" },
+  { id: "categories", labelKey: "nav.categories", fallback: "Categories", tip: "tips.nav_assets" },
+  { id: "files", labelKey: "nav.files", fallback: "Files", tip: "tips.nav_exports" },
+  { id: "unifi", labelKey: "nav.unifi", fallback: "UniFi Discovery", tip: "tips.nav_assets" },
+  { id: "messaging", labelKey: "nav.messaging", fallback: "Team Messaging", tip: "tips.nav_team" },
+  { id: "settings", labelKey: "nav.settings", fallback: "Settings", tip: "tips.nav_exports" },
+];
 
 const PERMS = [
   ["view_assets", "View Assets"],
@@ -161,13 +200,10 @@ function wireFeatureModules() {
         render();
       },
       openUniFiConfig: () => {
-        state.view = "assets";
+        state.view = "unifi";
         render();
-        setTimeout(() => {
-          const el = document.getElementById("unifiPanel");
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 50);
       },
+      applyHomesteadView: () => { state.view = "assets"; },
       onError: (err) => {
         state.error = (err && err.message) || "Failed to load template";
         render();
@@ -232,7 +268,11 @@ async function boot() {
     const deepWO = parseDeepLinkWO();
     if (deepWO) {
       state.view = "work";
+      state.woViewMode = "list";
       state.woFilter = "all";
+      state.woStatusFilter = [];
+      state.woPriorityFilter = [];
+      state.woSearch = "";
       state.highlightWOId = deepWO;
     }
     if (automationSkipWelcome() && !state.wizardCompleted) {
@@ -261,6 +301,14 @@ async function refresh() {
   ]);
   Object.assign(state, { locations, assets, vendors, workOrders, pms, parts, usages, analytics, fields, photos, campus });
   if (layout.layout && layout.layout.panels) state.layout = layout.layout;
+  try {
+    const reqPayload = await api("/api/requests");
+    state.requests = reqPayload.requests || reqPayload || [];
+    state.pendingRequestCount = reqPayload.pending_count != null ? reqPayload.pending_count : (state.requests.filter((r) => r.status === "pending").length);
+  } catch { state.requests = []; state.pendingRequestCount = 0; }
+  try { state.meters = await api("/api/meters"); } catch { state.meters = []; }
+  try { state.categories = await api("/api/categories"); } catch { state.categories = []; }
+  try { state.files = await api("/api/files"); } catch { state.files = []; }
   if (canMod("users_permissions", "view")) {
     try { state.users = await api("/api/users"); } catch { state.users = []; }
   }
@@ -286,62 +334,150 @@ async function refresh() {
     state.campusCam = { yaw: 0.7, zoom: 1, rotate: true, building: null, floor: "Roof" };
     state.selectedCampusPin = null;
   }
+  ensureDeepLinkPage();
 }
 
+function openWOCount() {
+  return (state.workOrders || []).filter((w) => w.status === "open" || w.status === "in_progress" || w.status === "on_hold").length;
+}
+function panelTitle() {
+  const item = NAV_ITEMS.find((n) => n.id === state.view);
+  return item ? t(item.labelKey, item.fallback) : t("nav.work_orders", "Work Orders");
+}
+function canSeeNav(id) {
+  if (id === "people") return canMod("users_permissions", "view") || state.user.role === "Admin" || canFeat("manage_integrations");
+  if (id === "messaging") return canFeat("manage_integrations") || state.user.role === "Admin";
+  if (id === "unifi") return canFeat("manage_integrations") || state.user.role === "Admin" || state.user.permissions.manage_work_orders;
+  if (id === "settings") return true;
+  if (id === "requests") return true;
+  return true;
+}
+function navIcon(id) {
+  const paths = {
+    work: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>',
+    pm: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    analytics: '<path d="M4 19V5M4 19h16"/><path d="M8 17V10M12 17V7M16 17v-4"/>',
+    requests: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    assets: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    locations: '<path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    parts: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>',
+    meters: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>',
+    people: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    vendors: '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>',
+    categories: '<path d="M4 7h16M4 12h10M4 17h7"/>',
+    files: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+    unifi: '<circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 1 14 0M3 19a14 14 0 0 1 18 0"/>',
+    messaging: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  };
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[id] || paths.work}</svg>`;
+}
+function sidebarNavHtml() {
+  return NAV_ITEMS.filter((n) => canSeeNav(n.id)).map((n) => {
+    const active = state.view === n.id ? "active" : "";
+    let badge = "";
+    if (n.badge === "wo") {
+      const c = openWOCount();
+      if (c > 0) badge = `<span class="nav-badge" title="Open work orders">${c}</span>`;
+    }
+    if (n.badge === "req") {
+      const c = state.pendingRequestCount || 0;
+      if (c > 0) badge = `<span class="nav-badge" title="Pending requests">${c}</span>`;
+    }
+    return `<button type="button" class="nav-item ${active}" data-view="${n.id}" data-tip="${n.tip}">${navIcon(n.id)}<span class="nav-label">${esc(t(n.labelKey, n.fallback))}</span>${badge}</button>`;
+  }).join("");
+}
+function sidebarFootHtml() {
+  return `<div class="sidebar-foot">
+    <label class="sidebar-select">${esc(t("top.language", "Language"))}
+      <select id="langSelect" data-testid="lang-select" data-tip="tips.btn_lang">${window.CMMSI18n ? window.CMMSI18n.optionsHtml() : '<option value="en-US">English (US)</option>'}</select>
+    </label>
+    <label class="sidebar-select">${esc(t("top.theme", "Theme"))}
+      <select id="themeSel" data-tip="tips.btn_theme">
+        <option value="bright">${esc(t("top.theme_bright", "Bright"))}</option>
+        <option value="shop">${esc(t("top.theme_shop", "Shop"))}</option>
+        <option value="broadcast">${esc(t("top.theme_dark", "Dark"))}</option>
+        <option value="glass">${esc(t("top.theme_glass", "Glass"))}</option>
+      </select>
+    </label>
+    <div class="sidebar-util">
+      <button type="button" class="icon-btn" id="openImportsBtn" title="${esc(t("sidebar.imports", "Open Imports"))}" data-tip="tips.btn_menu">${navIcon("files")}</button>
+      <button type="button" class="icon-btn" id="helpWizardBtn" title="${esc(t("sidebar.help", "Help / Wizard"))}">${navIcon("requests")}</button>
+      <button type="button" class="icon-btn" id="quickCalBtn" title="${esc(t("sidebar.calendar", "Calendar"))}">${navIcon("pm")}</button>
+      <button type="button" class="icon-btn" id="accountMenuBtn" title="${esc(t("sidebar.account", "Account"))}">${navIcon("people")}</button>
+    </div>
+    ${state.accountMenuOpen ? `<div class="account-pop">
+      <div class="muted">${esc(headerIdentity())}</div>
+      <button type="button" class="btn small" id="changePasswordBtn">${esc(t("sidebar.change_password", "Change Password"))}</button>
+      <button type="button" class="btn small" id="logoutBtn" data-tip="tips.btn_logout">${esc(t("sidebar.sign_out", "Sign Out"))}</button>
+    </div>` : ""}
+  </div>`;
+}
+function workspaceHeaderActions() {
+  const canManage = state.user && state.user.permissions && state.user.permissions.manage_work_orders;
+  if (state.view === "work" && canManage) {
+    return `<button class="btn primary" id="newWOHeaderBtn" type="button">${esc(t("actions.new_wo", "+ Work Order"))}</button>`;
+  }
+  if (state.view === "analytics") {
+    return `<button class="btn" id="menuBtn" data-tip="tips.btn_menu">${esc(t("top.menu", "Menu"))}</button>
+      <div class="hud-menu">
+        <button class="btn" id="hudMenuBtn" data-tip="tips.btn_hud">${esc(t("top.hud_panels", "HUD Panels"))}</button>
+        ${state.hudMenuOpen ? `<div class="hud-menu-list">${Object.keys(PANEL_LABELS).map((k) => `<label><input type="checkbox" data-panel="${k}" ${panelOn(k) ? "checked" : ""}> ${esc(t("sections." + k, PANEL_LABELS[k]))}</label>`).join("")}</div>` : ""}
+      </div>`;
+  }
+  if (state.view === "settings") {
+    return `<button class="btn" id="menuBtn" data-tip="tips.btn_menu">${esc(t("top.menu", "Menu"))}</button>`;
+  }
+  return "";
+}
 function render() {
   const root = document.getElementById("app");
   if (!state.user && !state.needTotp) { root.innerHTML = loginView(); bindLogin(); return; }
   if (state.needTotp) { root.innerHTML = totpView(); bindTotp(); return; }
   if (state.user && state.user.must_change_password) { root.innerHTML = forcePasswordView(); bindForcePassword(); return; }
+  // legacy view aliases
+  if (state.view === "cockpit") state.view = "analytics";
+  if (state.view === "team") state.view = "people";
+  if (state.view === "exports") state.view = "settings";
   root.innerHTML = `
-    <div class="shell">
-      <header class="topbar">
-        <div>
-          <div class="brand">${esc(t("brand", "Open-CMMS · Cockpit"))}</div>
-          <div>${esc(headerIdentity())}</div>
-        </div>
-        <div class="top-actions">
-          <label>${esc(t("top.language", "Language"))}
-            <select id="langSelect" data-testid="lang-select" data-tip="tips.btn_lang" data-tip-title="${esc(t("top.language", "Language"))}">
-              ${window.CMMSI18n ? window.CMMSI18n.optionsHtml() : '<option value="en-US">English (US)</option>'}
-            </select>
-          </label>
-          <label>${esc(t("top.theme", "Theme"))}
-            <select id="themeSel" data-tip="tips.btn_theme" data-tip-title="${esc(t("top.theme", "Theme"))}">
-              <option value="bright">${esc(t("top.theme_bright", "Bright"))}</option>
-              <option value="shop">${esc(t("top.theme_shop", "Shop"))}</option>
-              <option value="broadcast">${esc(t("top.theme_dark", "Dark"))}</option>
-              <option value="glass">${esc(t("top.theme_glass", "Glass"))}</option>
-            </select>
-          </label>
-          <div class="hud-menu">
-            <button class="btn" id="hudMenuBtn" data-tip="tips.btn_hud">${esc(t("top.hud_panels", "HUD Panels"))}</button>
-            ${state.hudMenuOpen ? `<div class="hud-menu-list">${Object.keys(PANEL_LABELS).map((k) => `<label><input type="checkbox" data-panel="${k}" ${panelOn(k) ? "checked" : ""}> ${esc(t("sections." + k, PANEL_LABELS[k]))}</label>`).join("")}</div>` : ""}
+    <div class="shell ${state.sidebarOpen ? "sidebar-open" : ""}">
+      <div class="sidebar-backdrop ${state.sidebarOpen ? "visible" : ""}" id="sidebarBackdrop"></div>
+      <aside class="sidebar ${state.sidebarOpen ? "open" : ""}" id="appSidebar">
+        <div class="sidebar-brand">
+          <div class="brand-mark">OC</div>
+          <div>
+            <div class="brand">${esc(t("brand", "Open-CMMS"))}</div>
+            <div class="brand-sub muted">${esc(state.org || "")}</div>
           </div>
-          <button class="btn" id="menuBtn" data-tip="tips.btn_menu">${esc(t("top.menu", "Menu"))}</button>
-          <button class="btn" id="changePasswordBtn" title="Change Password" aria-label="Change Password"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Change Password</button>
-          <button class="btn" id="logoutBtn" data-tip="tips.btn_logout">${esc(t("top.logout", "Log Out"))}</button>
         </div>
-      </header>
-      <nav class="nav">
-        ${navBtn("cockpit", t("nav.cockpit", "Cockpit"))}
-        ${navBtn("assets", t("nav.assets", "Assets & Map"))}
-        ${navBtn("work", t("nav.work", "PMs & Work Orders"))}
-        ${navBtn("team", t("nav.team", "Team & Audit"))}
-        ${navBtn("exports", t("nav.exports", "Templates & Exports"))}
-      </nav>
-      <main class="main" id="mainView">
-        ${tutorialView()}
-        ${state.flash ? `<div class="flash">${esc(state.flash)}</div>` : ""}
-        ${state.error ? `<div class="error">${esc(state.error)}</div>` : ""}
-        ${viewBody()}
-      </main>
+        <nav class="sidebar-nav">${sidebarNavHtml()}</nav>
+        ${sidebarFootHtml()}
+      </aside>
+      <div class="workspace">
+        <header class="workspace-header">
+          <div class="workspace-header-left">
+            <button type="button" class="menu-toggle" id="sidebarToggle" aria-label="Menu">☰</button>
+            <h1 class="workspace-title">${esc(panelTitle())}</h1>
+          </div>
+          <div class="workspace-header-right">
+            <span class="header-identity muted">${esc(headerIdentity())}</span>
+            ${workspaceHeaderActions()}
+          </div>
+        </header>
+        <main class="workspace-main main" id="mainView">
+          ${tutorialView()}
+          ${state.flash ? `<div class="flash">${esc(state.flash)}</div>` : ""}
+          ${state.error ? `<div class="error">${esc(state.error)}</div>` : ""}
+          ${viewBody()}
+        </main>
+      </div>
     </div>
     <div id="modalHost"></div>
     ${state.hubOpen ? hubView() : ""}
     ${state.wizardOpen ? wizardView() : ""}
   `;
-  document.getElementById("themeSel").value = state.prefs.theme;
+  const themeSel = document.getElementById("themeSel");
+  if (themeSel) themeSel.value = state.prefs.theme;
   bindShell();
   mountCharts();
   mountCampus();
@@ -353,10 +489,20 @@ function navBtn(id, label) {
   return `<button data-view="${id}" class="${state.view === id ? "active" : ""}" data-tip="tips.nav_${id}">${esc(label)}</button>`;
 }
 function viewBody() {
-  if (state.view === "assets") return assetsView();
-  if (state.view === "work") return workView();
-  if (state.view === "team") return teamView();
-  if (state.view === "exports") return exportsView();
+  if (state.view === "assets") return assetsPanelView();
+  if (state.view === "locations") return locationsPanelView();
+  if (state.view === "work") return workOrdersPanelView();
+  if (state.view === "pm") return pmPanelView();
+  if (state.view === "people" || state.view === "team") return teamView();
+  if (state.view === "settings" || state.view === "exports") return exportsView();
+  if (state.view === "requests") return requestsPanelView();
+  if (state.view === "parts") return partsPanelView();
+  if (state.view === "meters") return metersPanelView();
+  if (state.view === "vendors") return vendorsPanelView();
+  if (state.view === "categories") return categoriesPanelView();
+  if (state.view === "files") return filesPanelView();
+  if (state.view === "unifi") return `<div id="unifiPanel">${panel(t("nav.unifi", "UniFi Discovery"), unifiPanel())}</div>`;
+  if (state.view === "messaging") return `<div id="teamMessagingPanel">${panel(t("nav.messaging", "Team Messaging"), teamMessagingPanel())}</div>`;
   return cockpitView();
 }
 function headerIdentity() {
@@ -584,37 +730,378 @@ function assetDetail(asset, history) {
 }
 
 
-function workView() {
-  const orders = state.workOrders.filter((w) => state.woFilter === "all" || w.status === state.woFilter).slice(0, 40);
+function avatarHtml(userOrId, size) {
+  const u = typeof userOrId === "object" && userOrId ? userOrId : (state.assignees || state.users || []).find((x) => x.id === userOrId);
+  const name = u ? (u.username || "?") : (userOrId ? "User #" + userOrId : "Unassigned");
+  const role = u ? (u.role || "") : "";
+  const tip = esc(name + (role ? " · " + titleCaseLabel(role) : ""));
+  const sz = size || 32;
+  if (u && u.avatar_url) {
+    return `<span class="avatar" title="${tip}" style="width:${sz}px;height:${sz}px"><img src="${esc(u.avatar_url)}" alt="${esc(name)}"></span>`;
+  }
+  if (u && u.avatar_icon) {
+    return `<span class="avatar avatar-icon" title="${tip}" style="width:${sz}px;height:${sz}px">${esc(u.avatar_icon.slice(0, 2))}</span>`;
+  }
+  const initials = String(name).split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "?";
+  const hue = (String(name).split("").reduce((a, c) => a + c.charCodeAt(0), 0) % 360);
+  return `<span class="avatar avatar-initials" title="${tip}" style="width:${sz}px;height:${sz}px;background:hsl(${hue} 55% 42%)">${esc(initials)}</span>`;
+}
+function statusDot(status) {
+  const s = String(status || "open").toLowerCase();
+  const cls = s === "done" ? "done" : s === "in_progress" ? "progress" : s === "on_hold" ? "hold" : "open";
+  return `<span class="status-cell"><span class="status-dot ${cls}"></span>${esc(titleCaseLabel(s))}</span>`;
+}
+function prioPill(priority) {
+  const p = String(priority || "none").toLowerCase();
+  const map = { critical: "critical", high: "high", medium: "medium", normal: "medium", low: "low", none: "none", "": "none" };
+  const cls = map[p] || "none";
+  const label = p === "normal" ? "MEDIUM" : (p || "NONE").toUpperCase();
+  return `<span class="prio ${cls}">${esc(label)}</span>`;
+}
+function persistWOUI() {
+  try {
+    localStorage.setItem("cmms.woPageSize", String(state.woPageSize));
+    localStorage.setItem("cmms.woViewMode", state.woViewMode);
+  } catch {}
+}
+function filteredWorkOrders() {
+  let rows = (state.workOrders || []).slice();
+  const q = String(state.woSearch || "").trim().toLowerCase();
+  if (q) {
+    rows = rows.filter((w) => {
+      const hay = [w.number, w.title, w.description, assetName(w.asset_id), locName(w.location_id), assigneeName(w.assignee_id), w.status, w.priority].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  if (state.woStatusFilter && state.woStatusFilter.length) {
+    rows = rows.filter((w) => state.woStatusFilter.includes(w.status));
+  } else if (state.woFilter && state.woFilter !== "all") {
+    rows = rows.filter((w) => w.status === state.woFilter);
+  }
+  if (state.woPriorityFilter && state.woPriorityFilter.length) {
+    rows = rows.filter((w) => {
+      const p = String(w.priority || "none").toLowerCase();
+      return state.woPriorityFilter.some((f) => f === p || (f === "medium" && p === "normal") || (f === "none" && !p));
+    });
+  }
+  const sort = state.woSort || { key: "id", dir: "desc" };
+  const dir = sort.dir === "asc" ? 1 : -1;
+  rows.sort((a, b) => {
+    const key = sort.key;
+    let av, bv;
+    if (key === "worker") { av = assigneeName(a.assignee_id); bv = assigneeName(b.assignee_id); }
+    else if (key === "asset") { av = assetName(a.asset_id); bv = assetName(b.asset_id); }
+    else if (key === "location") { av = locName(a.location_id); bv = locName(b.location_id); }
+    else if (key === "title") { av = a.title || ""; bv = b.title || ""; }
+    else if (key === "status") { av = a.status || ""; bv = b.status || ""; }
+    else if (key === "priority") { av = a.priority || ""; bv = b.priority || ""; }
+    else if (key === "due") { av = a.due_at || ""; bv = b.due_at || ""; }
+    else { av = a.id; bv = b.id; }
+    if (av < bv) return -1 * dir;
+    if (av > bv) return 1 * dir;
+    return 0;
+  });
+  return rows;
+}
+function ensureDeepLinkPage() {
+  if (!state.highlightWOId) return;
+  const rows = filteredWorkOrders();
+  const idx = rows.findIndex((w) => w.id === state.highlightWOId);
+  if (idx < 0) return;
+  const size = state.woPageSize || 25;
+  state.woPage = Math.floor(idx / size) + 1;
+}
+function sortHeader(key, label) {
+  const active = state.woSort && state.woSort.key === key;
+  const arrow = active ? (state.woSort.dir === "asc" ? " ▲" : " ▼") : "";
+  return `<th class="sortable" data-sort="${key}">${esc(label)}${arrow}</th>`;
+}
+function woFiltersBar() {
+  const statuses = [["open", t("filters.open", "Open")], ["in_progress", t("filters.in_progress", "In Progress")], ["on_hold", t("filters.on_hold", "On Hold")], ["done", t("filters.done", "Done")]];
+  const priorities = [["none", t("filters.none", "None")], ["low", t("filters.low", "Low")], ["medium", t("filters.medium", "Medium")], ["high", t("filters.high", "High")], ["critical", t("filters.critical", "Critical")]];
+  return `<div class="wo-toolbar">
+    <div class="view-toggle" role="tablist">
+      <button type="button" class="${state.woViewMode === "list" ? "active" : ""}" data-wo-mode="list">${esc(t("views.list", "List View"))}</button>
+      <button type="button" class="${state.woViewMode === "kanban" ? "active" : ""}" data-wo-mode="kanban">${esc(t("views.kanban", "Column View"))}</button>
+      <button type="button" class="${state.woViewMode === "calendar" ? "active" : ""}" data-wo-mode="calendar">${esc(t("views.calendar", "Calendar View"))}</button>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input id="woSearch" type="search" placeholder="${esc(t("table.search", "Search…"))}" value="${esc(state.woSearch || "")}">
+    </div>
+  </div>
+  <div class="filter-pills">
+    <span class="filter-label">${esc(t("filters.status", "Status"))}</span>
+    ${statuses.map(([v, label]) => `<button type="button" class="${(state.woStatusFilter || []).includes(v) ? "active" : ""}" data-status-filter="${v}">${esc(label)}</button>`).join("")}
+    <span class="filter-label">${esc(t("filters.priority", "Priority"))}</span>
+    ${priorities.map(([v, label]) => `<button type="button" class="${(state.woPriorityFilter || []).includes(v) ? "active" : ""}" data-prio-filter="${v}">${esc(label)}</button>`).join("")}
+    <button type="button" class="btn small" id="clearWOFilters">${esc(t("table.clear", "Clear"))}</button>
+  </div>`;
+}
+function woListTable() {
+  const rows = filteredWorkOrders();
+  const size = state.woPageSize || 25;
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (state.woPage > pages) state.woPage = pages;
+  const start = (state.woPage - 1) * size;
+  const pageRows = rows.slice(start, start + size);
+  const canManage = state.user.permissions.manage_work_orders;
+  const end = total === 0 ? 0 : Math.min(total, start + pageRows.length);
+  return `<div class="data-table-wrap"><table class="data-table">
+    <thead><tr>
+      ${sortHeader("id", t("table.id", "ID"))}
+      ${sortHeader("status", t("table.status", "STATUS"))}
+      ${sortHeader("title", t("table.title", "TITLE"))}
+      ${sortHeader("priority", t("table.priority", "PRIORITY"))}
+      ${sortHeader("worker", t("table.worker", "WORKER"))}
+      ${sortHeader("location", t("table.location", "LOCATION NAME"))}
+      ${sortHeader("asset", t("table.asset", "ASSET NAME"))}
+      ${sortHeader("due", t("table.due", "DUE DATE"))}
+      <th></th>
+    </tr></thead>
+    <tbody>${pageRows.map((w) => `<tr data-wo-tip="${w.id}" data-wo-row="${w.id}"${state.highlightWOId === w.id ? ' class="wo-highlight"' : ""}>
+      <td class="mono">${esc(w.number || w.id)}</td>
+      <td>${statusDot(w.status)}</td>
+      <td><strong>${esc(w.title)}</strong></td>
+      <td>${prioPill(w.priority)}</td>
+      <td class="worker-cell">${w.assignee_id ? avatarHtml(w.assignee_id) : '<span class="muted">—</span>'}<span>${esc(assigneeName(w.assignee_id))}</span></td>
+      <td>${esc(locName(w.location_id))}</td>
+      <td>${esc(assetName(w.asset_id))}</td>
+      <td>${esc(w.due_at || "—")}</td>
+      <td class="row-actions"><button class="btn small" data-print-wo="${w.id}">${esc(t("actions.print", "Print"))}</button>
+        ${canManage && w.status !== "done" ? `<button class="btn small" data-advance="${w.id}">${esc(t("actions.advance", "Advance"))}</button>` : ""}</td>
+    </tr>`).join("") || `<tr><td colspan="9" class="muted">No work orders match.</td></tr>`}</tbody>
+  </table></div>
+  <div class="table-footer">
+    <label>${esc(t("table.rows_per_page", "Rows per page"))}
+      <select id="woPageSize">${[10, 25, 50, 100].map((n) => `<option value="${n}" ${state.woPageSize === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+    </label>
+    <span class="range-count">${total === 0 ? "0" : (start + 1)}–${end} ${esc(t("table.of", "of"))} ${total}</span>
+    <div class="pager">
+      <button type="button" class="btn small" id="woPrev" ${state.woPage <= 1 ? "disabled" : ""}>&lt;</button>
+      <button type="button" class="btn small" id="woNext" ${state.woPage >= pages ? "disabled" : ""}>&gt;</button>
+    </div>
+  </div>`;
+}
+function woKanban() {
+  const rows = filteredWorkOrders();
+  const cols = [
+    ["open", t("filters.open", "Open")],
+    ["in_progress", t("filters.in_progress", "In Progress")],
+    ["on_hold", t("filters.on_hold", "On Hold")],
+    ["done", t("filters.done", "Done")],
+  ];
+  const canManage = state.user.permissions.manage_work_orders;
+  return `<div class="kanban-board">${cols.map(([status, label]) => {
+    const cards = rows.filter((w) => w.status === status);
+    return `<section class="kanban-col" data-kanban-status="${status}">
+      <header class="kanban-col-head"><strong>${esc(label)}</strong><span class="nav-badge">${cards.length}</span></header>
+      <div class="kanban-cards">${cards.map((w) => `<article class="kanban-card" data-wo-tip="${w.id}" data-open-wo="${w.id}">
+        <div class="kanban-card-top">${prioPill(w.priority)}${w.assignee_id ? avatarHtml(w.assignee_id, 28) : ""}</div>
+        <strong>${esc(w.title)}</strong>
+        <div class="muted">${esc(w.number)} · ${esc(assetName(w.asset_id))} · ${esc(locName(w.location_id))}</div>
+        ${canManage && status !== "done" ? `<button type="button" class="btn small" data-advance="${w.id}">${esc(t("actions.advance", "Advance"))}</button>` : ""}
+      </article>`).join("") || `<p class="muted">Empty</p>`}</div>
+    </section>`;
+  }).join("")}</div>`;
+}
+function woCalendar() {
+  const base = state.calMonth instanceof Date ? state.calMonth : new Date();
+  const year = base.getFullYear();
+  const month = base.getMonth();
+  const first = new Date(year, month, 1);
+  const startPad = first.getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const title = first.toLocaleString(undefined, { month: "long", year: "numeric" });
+  const cells = [];
+  const todayIso = new Date().toISOString().slice(0, 10);
+  for (let i = 0; i < startPad; i++) cells.push(`<div class="cal-day empty"></div>`);
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const wos = (state.workOrders || []).filter((w) => String(w.due_at || "").slice(0, 10) === iso);
+    const pms = (state.pms || []).filter((p) => String(p.next_due || "").slice(0, 10) === iso);
+    cells.push(`<div class="cal-day${iso === todayIso ? " today" : ""}">
+      <div class="cal-day-num">${d}</div>
+      ${wos.map((w) => `<button type="button" class="cal-chip wo" data-open-wo="${w.id}" title="${esc(w.title)}">${esc(w.title)}</button>`).join("")}
+      ${pms.map((p) => `<button type="button" class="cal-chip pm" data-edit-pm="${p.id}" title="${esc(p.name)}">${esc(p.name)}</button>`).join("")}
+    </div>`);
+  }
+  return `<div class="cal-toolbar toolbar">
+    <button type="button" class="btn small" id="calPrev">&lt;</button>
+    <strong>${esc(title)}</strong>
+    <button type="button" class="btn small" id="calNext">&gt;</button>
+    <button type="button" class="btn small" id="calToday">${esc(t("table.today", "Today"))}</button>
+  </div>
+  <div class="cal-grid">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d) => `<div class="cal-dow">${d}</div>`).join("")}${cells.join("")}</div>`;
+}
+function workOrdersPanelView() {
   const canManage = state.user.permissions.manage_work_orders;
   const big = state.prefs.density === "large" ? "big" : "";
-  return `
-    ${panel(t("sections.work_orders", "Work Orders"), `<div class="toolbar">${[["all",t("filters.all","All")],["open",t("filters.open","Open")],["in_progress",t("filters.in_progress","In Progress")],["done",t("filters.done","Done")]].map(([f, label]) => `<button class="btn small ${state.woFilter===f?"primary":""}" data-filter="${f}">${esc(label)}</button>`).join("")}</div>
-      ${table(["Number","Title","Asset","Assignee","Priority","Status","PM",""], orders.map((w) => [esc(w.number), esc(w.title), esc(assetName(w.asset_id)), esc(assigneeName(w.assignee_id)), pill(w.priority), pill(w.status), w.is_pm ? t("status.pm","PM") : t("status.reactive","Reactive"), `<button class="btn small" data-print-wo="${w.id}" data-tip="tips.btn_print_wo">${esc(t("actions.print","Print"))}</button> ${canManage && w.status !== "done" ? `<button class="btn small" data-advance="${w.id}" data-tip="tips.btn_advance_wo">${esc(t("actions.advance","Advance"))}</button>` : ""}`]), orders.map((w) => `data-wo-tip="${w.id}" data-wo-row="${w.id}"${state.highlightWOId === w.id ? ' class="wo-highlight"' : ''}`))}`)}
-    ${canManage ? `<div class="grid-2">${panel(t("sections.quick_create_wo", "Quick-Create Work Order"), `<form id="woForm" class="stack">
+  let body = woFiltersBar();
+  if (state.woViewMode === "kanban") body += woKanban();
+  else if (state.woViewMode === "calendar") body += woCalendar();
+  else body += woListTable();
+  return `${panel(t("sections.work_orders", "Work Orders"), body)}
+    ${canManage && state.woViewMode === "list" ? panel(t("sections.quick_create_wo", "Quick-Create Work Order"), `<form id="woForm" class="stack">
       <label>Title <input name="title" required></label>
       <label>Asset <select name="asset_id">${state.assets.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></label>
-      <label>Assign Technician <select name="assignee_id"><option value="">Unassigned</option>${(state.assignees || []).map((u) => `<option value="${u.id}">${esc(u.username)}${u.teams_email ? " (" + esc(u.teams_email) + ")" : ""}</option>`).join("")}</select></label>
+      <label>Assign Technician <select name="assignee_id"><option value="">Unassigned</option>${(state.assignees || []).map((u) => `<option value="${u.id}">${esc(u.username)}</option>`).join("")}</select></label>
       <label>Priority <select name="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
-      <label>Description / Notes <textarea name="description" rows="3" placeholder="What should the technician see on the printed work order?"></textarea></label>
-      <label>Parts On Hand <input name="parts_on_hand"></label>
+      <label>Description / Notes <textarea name="description" rows="3"></textarea></label>
+      <label>Due Date <input name="due_at" type="date"></label>
       <label>Inspect First <select name="inspect_first"><option value="true">Yes</option><option value="false">No</option></select></label>
-      <div><button class="btn primary ${big}" type="submit">Create Work Order</button></div></form>`)}
-      ${panel("+ Add PM Schedule", `<form id="pmForm" class="stack">
+      <div><button class="btn primary ${big}" type="submit">${esc(t("actions.create_wo", "Create Work Order"))}</button></div></form>`) : ""}
+    ${panel("Custom Field Definitions · Work Orders", fieldEditor("work_order"))}`;
+}
+function pmPanelView() {
+  const canManage = state.user.permissions.manage_work_orders;
+  const big = state.prefs.density === "large" ? "big" : "";
+  return `${canManage ? panel(t("sections.add_pm", "+ Add PM Schedule"), `<form id="pmForm" class="stack">
       <label>Title <input name="name" required></label>
       <label>Asset <select name="asset_id">${state.assets.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></label>
       <label>Interval In Days <input name="interval_days" type="number" min="1" value="30"></label>
-      <label>Checklist Notes <textarea name="checklist" rows="3" placeholder="Inspect first, then decide"></textarea></label>
+      <label>Checklist Notes <textarea name="checklist" rows="3"></textarea></label>
       <label>Inspect-First <select name="inspect_first"><option value="true" selected>Yes</option><option value="false">No</option></select></label>
-      <button class="btn primary ${big}" type="submit">Create PM Schedule</button></form>`)}</div>` : ""}
-    ${panel("Inspect-First PM Schedules", table(["PM","Asset","Interval","Next Due","Finding","Approved",""], state.pms.map((pm) => [
+      <button class="btn primary ${big}" type="submit">${esc(t("actions.create_pm", "Create PM Schedule"))}</button></form>`) : ""}
+    ${panel(t("sections.pm_schedules", "Inspect-First PM Schedules"), table(["PM","Asset","Interval","Next Due","Finding","Approved",""], state.pms.map((pm) => [
       esc(pm.name), esc(assetName(pm.asset_id)), pm.interval_days + " d", `<span class="nowrap">${esc(pm.next_due)}</span>`, esc(pm.wear_notes || "—"),
       pm.approved ? pill("Approved") : pill("Open"),
-      `${state.user.permissions.approve_pms && !pm.approved ? `<button class="btn small" data-approve="${pm.id}">Approve</button>` : ""}
-       ${canManage ? `<button class="btn small" data-inspect="${pm.id}">Log Inspect</button> ${iconEdit(` data-edit-pm="${pm.id}"`)}${iconDelete(` data-del-pm="${pm.id}"`)}` : ""}`])))}
-    ${panel("Parts Inventory", table(["Part","SKU","On Hand","Rated Life"], state.parts.map((p) => [esc(p.name), esc(p.sku), p.qty_on_hand, p.manufacturer_life_days || "—"])))}
-    ${panel("Custom Field Definitions · Work Orders", fieldEditor("work_order"))}`;
+      `${state.user.permissions.approve_pms && !pm.approved ? `<button class="btn small" data-approve="${pm.id}">${esc(t("actions.approve", "Approve"))}</button>` : ""}
+       ${canManage ? `<button class="btn small" data-inspect="${pm.id}">${esc(t("actions.log_inspect", "Log Inspect"))}</button> ${iconEdit(` data-edit-pm="${pm.id}"`)}${iconDelete(` data-del-pm="${pm.id}"`)}` : ""}`])))}`;
 }
+function assetsPanelView() {
+  const asset = state.assets.find((a) => a.id === state.selectedAsset) || state.assets[0];
+  const history = state.workOrders.filter((w) => asset && w.asset_id === asset.id);
+  const canSetup = state.user.role === "Admin";
+  return `<div class="toolbar">
+    ${canSetup ? `<button class="btn primary" id="addBuilding" data-tip="tips.btn_add_building">${esc(t("actions.add_building", "+ Add Building"))}</button>
+      <button class="btn" id="addRoom" data-tip="tips.btn_add_room">${esc(t("actions.add_room", "+ Add Room / Floor"))}</button>` : ""}
+    ${(state.user.role === "Admin" || state.user.permissions.manage_work_orders) ? `<button class="btn" id="addAsset" data-tip="tips.btn_add_asset">${esc(t("actions.add_asset", "+ Add Asset"))}</button>` : ""}
+  </div>
+  <div class="grid-2">
+    ${panel(t("sections.assets_tree", "Building → Room → Equipment → Components"), treeHtml())}
+    ${panel(asset ? asset.name : "Asset", assetDetail(asset, history))}
+  </div>
+  ${panel("Custom Field Definitions · Assets", fieldEditor("asset"))}`;
+}
+function locationsPanelView() {
+  const buildings = (state.campus.buildings || []);
+  const current = buildings.find((b) => b.name === (state.campusMap && state.campusMap.building)) || buildings[0];
+  const floors = current ? current.floors || [] : [];
+  const pin = state.selectedCampusPin;
+  const canSetup = state.user.role === "Admin";
+  return `${panel(t("nav.locations", "Locations"), table(["Name","Kind","Color",""], state.locations.map((l) => [
+    esc(l.name), esc(titleCaseLabel(l.kind)), l.color ? `<span class="swatch" style="background:${esc(l.color)}"></span>` : "—",
+    canSetup ? iconEdit(` data-edit-loc="${l.id}"`) + iconDelete(` data-del-loc="${l.id}"`) : ""
+  ])))}
+  ${panel(t("sections.campus_map", "Campus World Map"), buildings.length ? `
+    <div class="toolbar">
+      <button class="btn small" id="rotateToggle" data-tip="tips.btn_rotate">${state.campusCam.rotate === false ? "Rotate Campus" : "Keep Stationary"}</button>
+      <button class="btn small" id="zoomIn" data-tip="tips.btn_zoom_in">Zoom In</button>
+      <button class="btn small" id="zoomOut" data-tip="tips.btn_zoom_out">Zoom Out</button>
+      ${buildings.map((b) => `<button class="btn small" data-bldg="${esc(b.name)}">${esc(b.name)}</button>`).join("")}
+    </div>
+    <div class="toolbar" id="floorBar">${floors.map((f) => `<button class="btn small" data-floor="${esc(f.label)}">${esc(f.label)}</button>`).join("")}</div>
+    <canvas id="campusCanvas" class="campus-canvas"></canvas>
+    ${pin ? `<div class="stack" style="margin-top:10px"><div>${esc(pin.label)} ${pill(pin.status)}</div>
+      <button class="btn primary" id="campusWO">1-Click Inspect Work Order</button></div>` : `<p class="muted">Zoom or click a building to peel the roof and inspect floor pins.</p>`}
+  ` : `<div class="empty-card stack"><h3>Your campus map is ready for the first building.</h3>
+      ${canSetup ? `<button class="btn primary" id="addFirstBuilding">+ Add Your First Building</button>` : ""}</div>`)}
+  ${panel(t("sections.site_photos", "Site Photos / Build From Parts"), photoIntake())}`;
+}
+function partsPanelView() {
+  const canManage = state.user.permissions.manage_work_orders;
+  return `${panel(t("sections.parts_inventory", "Parts Inventory"), `
+    ${canManage ? `<form id="partForm" class="toolbar"><input name="name" placeholder="Part name" required><input name="sku" placeholder="SKU"><input name="qty_on_hand" type="number" step="any" placeholder="Qty" value="0"><input name="reorder_level" type="number" step="any" placeholder="Reorder" value="0"><button class="btn primary" type="submit">Add Part</button></form>` : ""}
+    <table class="data-table"><thead><tr><th>Part</th><th>SKU</th><th>On Hand</th><th>Reorder</th><th>Rated Life</th><th></th></tr></thead>
+    <tbody>${state.parts.map((p) => {
+      const low = p.reorder_level > 0 && p.qty_on_hand <= p.reorder_level;
+      return `<tr class="${low ? "row-alert" : ""}"><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${p.qty_on_hand}</td><td>${p.reorder_level || 0}${low ? ' <span class="prio high">LOW</span>' : ""}</td><td>${p.manufacturer_life_days || "—"}</td>
+      <td>${canManage ? `<button class="btn small" data-del-part="${p.id}">${esc(t("actions.delete", "Delete"))}</button>` : ""}</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="muted">No parts yet.</td></tr>`}</tbody></table>`)}`;
+}
+function requestsPanelView() {
+  const canManage = state.user.permissions.manage_work_orders;
+  const canSubmit = canManage || canFeat("submit_wo_requests") || canMod("work_orders", "add");
+  return `${canSubmit ? panel("Submit Work Request", `<form id="requestForm" class="stack">
+      <label>Title <input name="title" required></label>
+      <label>Asset <select name="asset_id"><option value="">—</option>${state.assets.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></label>
+      <label>Priority <select name="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+      <label>Description <textarea name="description" rows="3"></textarea></label>
+      <button class="btn primary" type="submit">${esc(t("actions.submit_request", "Submit Request"))}</button></form>`) : ""}
+    ${panel(t("nav.requests", "Requests"), `<table class="data-table"><thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Requester</th><th></th></tr></thead>
+      <tbody>${(state.requests || []).map((r) => `<tr>
+        <td>${r.id}</td><td><strong>${esc(r.title)}</strong><div class="muted">${esc(r.description || "")}</div></td>
+        <td>${prioPill(r.priority)}</td><td>${statusDot(r.status)}</td><td>${esc(r.requester_name || "—")}</td>
+        <td>${r.status === "pending" && canManage ? `<button class="btn small primary" data-approve-req="${r.id}">${esc(t("actions.approve", "Approve"))}</button>
+          <button class="btn small" data-decline-req="${r.id}">${esc(t("actions.decline", "Decline"))}</button>` : (r.work_order_id ? `WO #${r.work_order_id}` : "")}</td>
+      </tr>`).join("") || `<tr><td colspan="6" class="muted">No requests yet.</td></tr>`}</tbody></table>`)}`;
+}
+function metersPanelView() {
+  const canManage = state.user.permissions.manage_work_orders;
+  const meter = state.meters.find((m) => m.id === state.selectedMeter) || state.meters[0];
+  return `<div class="grid-2">
+    ${panel(t("nav.meters", "Meters"), `
+      ${canManage ? `<form id="meterForm" class="toolbar"><input name="name" placeholder="Meter name" required>
+        <select name="meter_type"><option value="runtime_hours">Runtime Hours</option><option value="mileage">Mileage</option><option value="cycles">Cycles</option><option value="kwh">kWh</option></select>
+        <input name="threshold" type="number" step="any" placeholder="Alert threshold" value="0">
+        <button class="btn primary" type="submit">Add Meter</button></form>` : ""}
+      <table class="data-table"><thead><tr><th>Name</th><th>Type</th><th>Last</th><th>Threshold</th><th></th></tr></thead>
+      <tbody>${state.meters.map((m) => `<tr class="${state.selectedMeter === m.id ? "wo-highlight" : ""}">
+        <td><button type="button" class="linkish" data-select-meter="${m.id}">${esc(m.name)}</button></td>
+        <td>${esc(m.meter_type)}</td><td>${m.last_value} ${esc(m.unit || "")}</td><td>${m.threshold || "—"}</td>
+        <td>${canManage ? iconDelete(` data-del-meter="${m.id}"`) : ""}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No meters yet.</td></tr>`}</tbody></table>`)}
+    ${panel("Readings", meter ? `
+      ${canManage ? `<form id="meterReadingForm" class="toolbar" data-meter-id="${meter.id}"><input name="value" type="number" step="any" required placeholder="New reading"><input name="notes" placeholder="Notes"><button class="btn primary" type="submit">Log Reading</button></form>` : ""}
+      <div id="meterReadingsHost" class="muted">Select a meter to load history, or log a reading.</div>
+      <p class="muted">Selected: <strong>${esc(meter.name)}</strong> · Asset: ${esc(assetName(meter.asset_id))}</p>
+    ` : `<p class="muted">Add a meter to begin logging readings.</p>`)}
+  </div>`;
+}
+function vendorsPanelView() {
+  const canManage = state.user.role === "Admin" || state.user.permissions.manage_work_orders;
+  return `${panel(t("nav.vendors", "Vendors & Contractors"), `
+    ${canManage ? `<form id="vendorForm" class="stack toolbar-grid">
+      <input name="name" placeholder="Vendor name" required>
+      <input name="contact_name" placeholder="Contact">
+      <input name="phone" placeholder="Phone">
+      <input name="email" placeholder="Email">
+      <input name="specialties" placeholder="Specialties">
+      <button class="btn primary" type="submit">Add Vendor</button></form>` : ""}
+    <table class="data-table"><thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th>Specialties</th><th></th></tr></thead>
+    <tbody>${state.vendors.map((v) => `<tr>
+      <td><strong>${esc(v.name)}</strong></td><td>${esc(v.contact_name || "—")}</td><td>${esc(v.phone || "—")}</td><td>${esc(v.email || "—")}</td><td>${esc(v.specialties || "—")}</td>
+      <td>${canManage ? `<button class="btn small" data-del-vendor="${v.id}">${esc(t("actions.delete", "Delete"))}</button>` : ""}</td>
+    </tr>`).join("") || `<tr><td colspan="6" class="muted">No vendors yet.</td></tr>`}</tbody></table>`)}`;
+}
+function categoriesPanelView() {
+  const canManage = state.user.permissions.manage_work_orders || state.user.role === "Admin";
+  return `${panel(t("nav.categories", "Categories"), `
+    ${canManage ? `<form id="categoryForm" class="toolbar"><input name="name" placeholder="Category name" required>
+      <select name="kind"><option value="both">Both</option><option value="asset">Asset</option><option value="work_order">Work Order</option></select>
+      <input name="color" type="color" value="#6366f1"><button class="btn primary" type="submit">Add Category</button></form>` : ""}
+    <table class="data-table"><thead><tr><th>Name</th><th>Kind</th><th>Color</th><th></th></tr></thead>
+    <tbody>${(state.categories || []).map((c) => `<tr>
+      <td><span class="cat-tag" style="--cat:${esc(c.color)}">${esc(c.name)}</span></td>
+      <td>${esc(c.kind)}</td><td><span class="swatch" style="background:${esc(c.color)}"></span> ${esc(c.color)}</td>
+      <td>${canManage ? `<button class="btn small" data-del-category="${c.id}">${esc(t("actions.delete", "Delete"))}</button>` : ""}</td>
+    </tr>`).join("") || `<tr><td colspan="4" class="muted">No categories yet.</td></tr>`}</tbody></table>`)}`;
+}
+function filesPanelView() {
+  const canManage = state.user.permissions.manage_work_orders || state.user.role === "Admin";
+  return `${panel(t("nav.files", "Files"), `
+    <div class="toolbar"><button class="btn" type="button" id="openImportsBtn">${esc(t("sidebar.imports", "Open Imports"))}</button></div>
+    ${canManage ? `<form id="fileUploadForm" class="toolbar"><input type="file" name="file" required><input name="title" placeholder="Title"><select name="kind"><option value="document">Document</option><option value="manual">Manual</option><option value="photo">Photo</option><option value="other">Other</option></select><button class="btn primary" type="submit">Upload</button></form>` : ""}
+    <table class="data-table"><thead><tr><th>Title</th><th>Kind</th><th>Size</th><th>Uploaded</th><th></th></tr></thead>
+    <tbody>${(state.files || []).map((f) => `<tr>
+      <td><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title || f.original_name)}</a></td>
+      <td>${esc(f.kind)}</td><td>${Math.round((f.size_bytes || 0) / 1024)} KB</td><td>${esc(f.uploaded_by || "—")}</td>
+      <td>${canManage ? `<button class="btn small" data-del-file="${f.id}">${esc(t("actions.delete", "Delete"))}</button>` : ""}</td>
+    </tr>`).join("") || `<tr><td colspan="5" class="muted">No files yet.</td></tr>`}</tbody></table>`)}
+  ${panel(t("sections.site_photos", "Site Photos"), photoIntake())}`;
+}
+function workView() { return workOrdersPanelView(); }
 function fieldEditor(entity) {
   const defs = state.fields.filter((f) => f.entity === entity);
   const can = state.user.permissions.edit_custom_fields;
@@ -651,11 +1138,11 @@ function teamView() {
       <button class="icon-btn" type="button" data-reset-pw="${u.id}" title="Reset Password" aria-label="Reset Password">${keyResetIconSvg()}</button>
     </span>` : '<span class="muted">View only</span>';
     return [
-      `<strong>${esc(u.username)}</strong>${badges}`,
+      `<div class="worker-cell">${avatarHtml(u)}<div><strong>${esc(u.username)}</strong>${badges}</div></div>`,
       pill(presetLabel),
       `<input type="email" data-user-teams="${u.id}" value="${esc(u.teams_email || "")}" placeholder="tech@org.com" ${canEditUsers ? "" : "disabled"}>`,
       `<input type="text" data-user-slack="${u.id}" value="${esc(u.slack_handle || "")}" placeholder="@handle" ${canEditUsers ? "" : "disabled"}>`,
-      actions
+      `${actions}${canEditUsers ? `<button class="btn small" type="button" data-avatar-user="${u.id}">Avatar</button>` : ""}`
     ];
   });
   return `${canAddUsers ? '<div class="toolbar"><button class="btn primary" id="addMember">+ Add Member</button></div>' : ""}
@@ -864,20 +1351,98 @@ function bindShell() {
     ls.value = window.CMMSI18n.code;
     ls.onchange = () => window.CMMSI18n.setLanguage(ls.value);
   }
-  document.querySelectorAll(".nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".nav-item[data-view], .nav button[data-view]").forEach((b) => b.onclick = () => {
     state.view = b.dataset.view;
     state.flash = "";
     state.error = "";
+    state.sidebarOpen = false;
+    state.accountMenuOpen = false;
     render();
     if (window.CMMSWizards) {
-      if (state.view === "assets") window.CMMSWizards.maybeShowContext("floorplan");
-      if (state.view === "work") window.CMMSWizards.maybeShowContext("pms");
+      if (state.view === "assets" || state.view === "locations") window.CMMSWizards.maybeShowContext("floorplan");
+      if (state.view === "work" || state.view === "pm") window.CMMSWizards.maybeShowContext("pms");
     }
   });
-  document.getElementById("logoutBtn").onclick = async () => { await api("/api/auth/logout", { method: "POST", body: "{}" }); state.user = null; await loadLoginHint(); render(); };
-  document.getElementById("menuBtn").onclick = () => { state.hubOpen = true; state.hudMenuOpen = false; if (state.prefs.tutorialStep === 4) state.tourProgress.hud = true; render(); };
-  document.getElementById("hudMenuBtn").onclick = () => { state.hudMenuOpen = !state.hudMenuOpen; render(); };
-  document.getElementById("themeSel").onchange = async (e) => { await setTheme(e.target.value); };
+  const sidebarToggle = document.getElementById("sidebarToggle");
+  if (sidebarToggle) sidebarToggle.onclick = () => { state.sidebarOpen = !state.sidebarOpen; render(); };
+  const backdrop = document.getElementById("sidebarBackdrop");
+  if (backdrop) backdrop.onclick = () => { state.sidebarOpen = false; render(); };
+  const accountBtn = document.getElementById("accountMenuBtn");
+  if (accountBtn) accountBtn.onclick = () => { state.accountMenuOpen = !state.accountMenuOpen; render(); };
+  const helpBtn = document.getElementById("helpWizardBtn");
+  if (helpBtn) helpBtn.onclick = () => { if (window.CMMSWizards) window.CMMSWizards.openWelcome(true); };
+  const quickCal = document.getElementById("quickCalBtn");
+  if (quickCal) quickCal.onclick = () => { state.view = "work"; state.woViewMode = "calendar"; persistWOUI(); render(); };
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) logoutBtn.onclick = async () => { await api("/api/auth/logout", { method: "POST", body: "{}" }); state.user = null; await loadLoginHint(); render(); };
+  const menuBtn = document.getElementById("menuBtn");
+  if (menuBtn) menuBtn.onclick = () => { state.hubOpen = true; state.hudMenuOpen = false; if (state.prefs.tutorialStep === 4) state.tourProgress.hud = true; render(); };
+  const hudMenuBtn = document.getElementById("hudMenuBtn");
+  if (hudMenuBtn) hudMenuBtn.onclick = () => { state.hudMenuOpen = !state.hudMenuOpen; render(); };
+  const themeSel = document.getElementById("themeSel");
+  if (themeSel) themeSel.onchange = async (e) => { await setTheme(e.target.value); };
+  const newWO = document.getElementById("newWOHeaderBtn");
+  if (newWO) newWO.onclick = () => { state.view = "work"; state.woViewMode = "list"; render(); setTimeout(() => { const f = document.getElementById("woForm"); if (f) { f.scrollIntoView({ behavior: "smooth" }); f.querySelector("input[name=title]")?.focus(); } }, 30); };
+  document.querySelectorAll("[data-wo-mode]").forEach((b) => b.onclick = () => { state.woViewMode = b.dataset.woMode; persistWOUI(); render(); });
+  const woSearch = document.getElementById("woSearch");
+  if (woSearch) woSearch.oninput = () => {
+    state.woSearch = woSearch.value;
+    state.woPage = 1;
+    const pos = woSearch.selectionStart;
+    render();
+    const again = document.getElementById("woSearch");
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch {} }
+  };
+  document.querySelectorAll("[data-status-filter]").forEach((b) => b.onclick = () => {
+    const v = b.dataset.statusFilter;
+    const set = new Set(state.woStatusFilter || []);
+    if (set.has(v)) set.delete(v); else set.add(v);
+    state.woStatusFilter = [...set]; state.woPage = 1; render();
+  });
+  document.querySelectorAll("[data-prio-filter]").forEach((b) => b.onclick = () => {
+    const v = b.dataset.prioFilter;
+    const set = new Set(state.woPriorityFilter || []);
+    if (set.has(v)) set.delete(v); else set.add(v);
+    state.woPriorityFilter = [...set]; state.woPage = 1; render();
+  });
+  const clearF = document.getElementById("clearWOFilters");
+  if (clearF) clearF.onclick = () => { state.woStatusFilter = []; state.woPriorityFilter = []; state.woSearch = ""; state.woFilter = "all"; state.woPage = 1; render(); };
+  document.querySelectorAll("[data-sort]").forEach((th) => th.onclick = () => {
+    const key = th.dataset.sort;
+    if (state.woSort.key === key) state.woSort = { key, dir: state.woSort.dir === "asc" ? "desc" : "asc" };
+    else state.woSort = { key, dir: key === "id" ? "desc" : "asc" };
+    render();
+  });
+  const pageSize = document.getElementById("woPageSize");
+  if (pageSize) pageSize.onchange = () => { state.woPageSize = Number(pageSize.value) || 25; state.woPage = 1; persistWOUI(); render(); };
+  const woPrev = document.getElementById("woPrev");
+  if (woPrev) woPrev.onclick = () => { state.woPage = Math.max(1, state.woPage - 1); render(); };
+  const woNext = document.getElementById("woNext");
+  if (woNext) woNext.onclick = () => { state.woPage += 1; render(); };
+  const calPrev = document.getElementById("calPrev");
+  if (calPrev) calPrev.onclick = () => { const d = new Date(state.calMonth); d.setMonth(d.getMonth() - 1); state.calMonth = d; render(); };
+  const calNext = document.getElementById("calNext");
+  if (calNext) calNext.onclick = () => { const d = new Date(state.calMonth); d.setMonth(d.getMonth() + 1); state.calMonth = d; render(); };
+  const calToday = document.getElementById("calToday");
+  if (calToday) calToday.onclick = () => { state.calMonth = new Date(); render(); };
+  document.querySelectorAll("[data-open-wo]").forEach((b) => b.onclick = () => { state.highlightWOId = Number(b.dataset.openWo); state.woViewMode = "list"; ensureDeepLinkPage(); render(); });
+  document.querySelectorAll("[data-approve-req]").forEach((b) => b.onclick = () => approveRequest(Number(b.dataset.approveReq)));
+  document.querySelectorAll("[data-decline-req]").forEach((b) => b.onclick = () => declineRequest(Number(b.dataset.declineReq)));
+  document.querySelectorAll("[data-del-vendor]").forEach((b) => b.onclick = () => deleteVendor(Number(b.dataset.delVendor)));
+  document.querySelectorAll("[data-del-category]").forEach((b) => b.onclick = () => deleteCategory(Number(b.dataset.delCategory)));
+  document.querySelectorAll("[data-del-file]").forEach((b) => b.onclick = () => deleteFile(Number(b.dataset.delFile)));
+  document.querySelectorAll("[data-del-meter]").forEach((b) => b.onclick = () => deleteMeter(Number(b.dataset.delMeter)));
+  document.querySelectorAll("[data-del-part]").forEach((b) => b.onclick = () => deletePart(Number(b.dataset.delPart)));
+  document.querySelectorAll("[data-select-meter]").forEach((b) => b.onclick = () => { state.selectedMeter = Number(b.dataset.selectMeter); render(); loadMeterReadings(state.selectedMeter); });
+  document.querySelectorAll("[data-avatar-user]").forEach((b) => b.onclick = () => openAvatarModal(Number(b.dataset.avatarUser)));
+  const requestForm = document.getElementById("requestForm"); if (requestForm) requestForm.onsubmit = submitRequest;
+  const vendorForm = document.getElementById("vendorForm"); if (vendorForm) vendorForm.onsubmit = createVendor;
+  const categoryForm = document.getElementById("categoryForm"); if (categoryForm) categoryForm.onsubmit = createCategory;
+  const meterForm = document.getElementById("meterForm"); if (meterForm) meterForm.onsubmit = createMeter;
+  const meterReadingForm = document.getElementById("meterReadingForm"); if (meterReadingForm) meterReadingForm.onsubmit = createMeterReading;
+  const partForm = document.getElementById("partForm"); if (partForm) partForm.onsubmit = createPart;
+  const fileUploadForm = document.getElementById("fileUploadForm"); if (fileUploadForm) fileUploadForm.onsubmit = uploadFile;
+  if (state.selectedMeter) loadMeterReadings(state.selectedMeter);
   document.querySelectorAll("[data-asset]").forEach((b) => b.onclick = () => { state.selectedAsset = Number(b.dataset.asset); advanceMapTour(); render(); });
   document.querySelectorAll("[data-filter]").forEach((b) => b.onclick = () => { state.woFilter = b.dataset.filter; render(); });
   document.querySelectorAll("[data-advance]").forEach((b) => b.onclick = () => advanceWO(Number(b.dataset.advance)));
@@ -2074,14 +2639,144 @@ async function createWO(e) {
   await api("/api/work-orders", { method: "POST", body: JSON.stringify({
     title: fd.get("title"), description: fd.get("description") || "", asset_id: Number(fd.get("asset_id")), location_id: asset ? asset.location_id : null,
     assignee_id: fd.get("assignee_id") ? Number(fd.get("assignee_id")) : null, priority: fd.get("priority"), inspect_first: fd.get("inspect_first") === "true",
+    due_at: fd.get("due_at") || "",
     custom_fields: fd.get("parts_on_hand") ? { parts_on_hand: fd.get("parts_on_hand") } : {},
   }) });
   state.flash = "Work order created."; state.tourProgress.wo = true; await refresh(); render();
 }
 async function advanceWO(id) {
   const w = state.workOrders.find((x) => x.id === id);
-  await api("/api/work-orders/" + id, { method: "PUT", body: JSON.stringify({ ...w, status: w.status === "open" ? "in_progress" : "done" }) });
+  const next = w.status === "open" ? "in_progress" : w.status === "in_progress" ? "on_hold" : w.status === "on_hold" ? "done" : "done";
+  await api("/api/work-orders/" + id, { method: "PUT", body: JSON.stringify({ ...w, status: next }) });
   await refresh(); render();
+}
+async function submitRequest(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  await api("/api/requests", { method: "POST", body: JSON.stringify({
+    title: fd.get("title"), description: fd.get("description") || "", priority: fd.get("priority"),
+    asset_id: fd.get("asset_id") ? Number(fd.get("asset_id")) : null,
+  }) });
+  state.flash = "Request submitted."; await refresh(); render();
+}
+async function approveRequest(id) {
+  const res = await api("/api/requests/" + id + "/approve", { method: "POST", body: "{}" });
+  state.flash = "Request approved" + (res.work_order ? " → " + res.work_order.number : "");
+  await refresh(); render();
+}
+async function declineRequest(id) {
+  await api("/api/requests/" + id + "/decline", { method: "POST", body: "{}" });
+  state.flash = "Request declined."; await refresh(); render();
+}
+async function createVendor(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  await api("/api/vendors", { method: "POST", body: JSON.stringify({
+    name: fd.get("name"), contact_name: fd.get("contact_name") || "", phone: fd.get("phone") || "",
+    email: fd.get("email") || "", specialties: fd.get("specialties") || "", notes: "",
+  }) });
+  state.flash = "Vendor added."; await refresh(); render();
+}
+async function deleteVendor(id) {
+  if (!confirm("Delete this vendor?")) return;
+  await api("/api/vendors/" + id, { method: "DELETE" });
+  await refresh(); render();
+}
+async function createCategory(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  await api("/api/categories", { method: "POST", body: JSON.stringify({ name: fd.get("name"), kind: fd.get("kind"), color: fd.get("color") }) });
+  state.flash = "Category added."; await refresh(); render();
+}
+async function deleteCategory(id) {
+  if (!confirm("Delete this category?")) return;
+  await api("/api/categories/" + id, { method: "DELETE" });
+  await refresh(); render();
+}
+async function createMeter(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  await api("/api/meters", { method: "POST", body: JSON.stringify({
+    name: fd.get("name"), meter_type: fd.get("meter_type"), threshold: Number(fd.get("threshold") || 0),
+  }) });
+  state.flash = "Meter added."; await refresh(); render();
+}
+async function deleteMeter(id) {
+  if (!confirm("Delete this meter?")) return;
+  await api("/api/meters/" + id, { method: "DELETE" });
+  state.selectedMeter = null; await refresh(); render();
+}
+async function createMeterReading(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const meterId = Number(e.target.dataset.meterId || state.selectedMeter);
+  const res = await api("/api/meters/" + meterId + "/readings", { method: "POST", body: JSON.stringify({ value: Number(fd.get("value")), notes: fd.get("notes") || "" }) });
+  state.flash = res.threshold_alert ? "Reading logged — threshold alert!" : "Reading logged.";
+  await refresh(); render();
+}
+async function loadMeterReadings(id) {
+  try {
+    const list = await api("/api/meters/" + id + "/readings");
+    const host = document.getElementById("meterReadingsHost");
+    if (!host) return;
+    host.innerHTML = `<table class="data-table"><thead><tr><th>When</th><th>Value</th><th>By</th><th>Notes</th></tr></thead><tbody>
+      ${(list || []).map((r) => `<tr><td>${esc(r.recorded_at)}</td><td>${r.value}</td><td>${esc(r.recorded_by || "—")}</td><td>${esc(r.notes || "")}</td></tr>`).join("") || "<tr><td colspan='4' class='muted'>No readings</td></tr>"}
+    </tbody></table>`;
+  } catch {}
+}
+async function createPart(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  await api("/api/parts", { method: "POST", body: JSON.stringify({
+    name: fd.get("name"), sku: fd.get("sku") || "", qty_on_hand: Number(fd.get("qty_on_hand") || 0),
+    reorder_level: Number(fd.get("reorder_level") || 0), unit_cost: 0,
+  }) });
+  state.flash = "Part added."; await refresh(); render();
+}
+async function deletePart(id) {
+  if (!confirm("Delete this part?")) return;
+  await api("/api/parts/" + id, { method: "DELETE" });
+  await refresh(); render();
+}
+async function uploadFile(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const res = await fetch("/api/files", { method: "POST", credentials: "same-origin", body: fd });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Upload failed");
+  state.flash = "File uploaded."; await refresh(); render();
+}
+async function deleteFile(id) {
+  if (!confirm("Delete this file?")) return;
+  await api("/api/files/" + id, { method: "DELETE" });
+  await refresh(); render();
+}
+function openAvatarModal(userId) {
+  const u = (state.users || []).find((x) => x.id === userId);
+  if (!u) return;
+  const host = document.getElementById("modalHost");
+  host.innerHTML = `<div class="modal-back"><form class="modal stack" id="avatarForm">
+    <h2>Avatar · ${esc(u.username)}</h2>
+    <div class="worker-cell">${avatarHtml(u, 48)}<span class="muted">Current</span></div>
+    <label>Icon / Initials Code <input name="avatar_icon" value="${esc(u.avatar_icon || "")}" placeholder="e.g. wrench or AB"></label>
+    <label>Upload Image <input type="file" name="avatar" accept="image/*"></label>
+    <div class="modal-actions"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="closeModal">Cancel</button></div>
+  </form></div>`;
+  document.getElementById("closeModal").onclick = () => { host.innerHTML = ""; };
+  document.getElementById("avatarForm").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    try {
+      if (fd.get("avatar") && fd.get("avatar").size > 0) {
+        await fetch("/api/users/" + userId + "/avatar", { method: "POST", credentials: "same-origin", body: fd });
+      } else {
+        await api("/api/users/" + userId + "/avatar", { method: "POST", body: JSON.stringify({ avatar_icon: fd.get("avatar_icon") || "" }) });
+      }
+      host.innerHTML = "";
+      state.flash = "Avatar updated.";
+      await refresh(); render();
+    } catch (err) { state.error = err.message; host.innerHTML = ""; render(); }
+  };
 }
 async function approvePM(id) { await api("/api/pm-schedules/" + id + "/approve", { method: "POST", body: "{}" }); await refresh(); render(); }
 async function inspectPM(id) {

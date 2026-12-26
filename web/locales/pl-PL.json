@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Kokpit",
   "nav": {
     "cockpit": "Kokpit",
-    "assets": "Zasoby i Mapa",
+    "assets": "Zasoby",
     "work": "PM i Zlecenia",
     "team": "Zespół i Audyt",
-    "exports": "Raporty"
+    "exports": "Raporty",
+    "work_orders": "Zlecenia",
+    "pm": "Konserwacja zapobiegawcza",
+    "analytics": "Analityka",
+    "requests": "Wnioski",
+    "locations": "Lokalizacje",
+    "parts": "Części / Magazyn",
+    "meters": "Liczniki",
+    "people": "Ludzie i zespoły",
+    "vendors": "Dostawcy i wykonawcy",
+    "categories": "Kategorie",
+    "files": "Pliki",
+    "unifi": "Wykrywanie UniFi",
+    "messaging": "Komunikacja zespołu",
+    "settings": "Ustawienia"
   },
   "top": {
     "theme": "Motyw",
@@ -48,7 +62,10 @@
     "back": "Wstecz",
     "next": "Dalej",
     "finish": "Zakończ",
-    "got_it": "Rozumiem!"
+    "got_it": "Rozumiem!",
+    "new_wo": "+ Zlecenie",
+    "decline": "Odrzuć",
+    "submit_request": "Wyślij wniosek"
   },
   "sections": {
     "assets_tree": "Budynek → Pomieszczenie → Sprzęt → Podzespoły",
@@ -71,7 +88,15 @@
     "all": "Wszystkie",
     "open": "Otwarte",
     "in_progress": "W toku",
-    "done": "Gotowe"
+    "done": "Gotowe",
+    "priority": "Priorytet",
+    "status": "Status",
+    "none": "Brak",
+    "low": "Niski",
+    "medium": "Średni",
+    "high": "Wysoki",
+    "critical": "Krytyczny",
+    "on_hold": "Wstrzymane"
   },
   "status": {
     "operational": "Sprawny",
@@ -87,7 +112,10 @@
     "high": "Wysoki",
     "critical": "Krytyczny",
     "pm": "PM",
-    "reactive": "Naprawa"
+    "reactive": "Naprawa",
+    "on_hold": "Wstrzymane",
+    "pending": "Oczekuje",
+    "declined": "Odrzucone"
   },
   "settings": {
     "general": "Ogólne",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Zlecenie · Podgląd zasobu",
     "gear_linked_asset": "Powiązany zasób",
     "gear_priority": "Priorytet"
+  },
+  "views": {
+    "list": "Widok listy",
+    "kanban": "Widok kolumn",
+    "calendar": "Widok kalendarza"
+  },
+  "table": {
+    "id": "ID",
+    "status": "STATUS",
+    "title": "TYTUŁ",
+    "priority": "PRIORYTET",
+    "worker": "PRACOWNIK",
+    "location": "LOKALIZACJA",
+    "asset": "ZASÓB",
+    "description": "OPIS",
+    "due": "TERMIN",
+    "search": "Szukaj…",
+    "rows_per_page": "Wierszy na stronę",
+    "of": "z",
+    "clear": "Wyczyść",
+    "filter": "Filtruj",
+    "prev": "Wstecz",
+    "next": "Dalej",
+    "today": "Dziś"
+  },
+  "sidebar": {
+    "imports": "Otwórz importy",
+    "help": "Pomoc / Kreator",
+    "calendar": "Kalendarz",
+    "account": "Konto",
+    "sign_out": "Wyloguj",
+    "change_password": "Zmień hasło"
   }
 }

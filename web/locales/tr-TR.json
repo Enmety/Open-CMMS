@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Kokpit",
   "nav": {
     "cockpit": "Kokpit",
-    "assets": "Varlıklar ve Harita",
+    "assets": "Varlıklar",
     "work": "Bakım ve İş Emirleri",
     "team": "Ekip ve Denetim",
-    "exports": "Raporlar"
+    "exports": "Raporlar",
+    "work_orders": "İş emirleri",
+    "pm": "Önleyici bakım",
+    "analytics": "Analiz",
+    "requests": "Talepler",
+    "locations": "Konumlar",
+    "parts": "Parçalar / Stok",
+    "meters": "Sayaçlar",
+    "people": "Kişiler ve ekipler",
+    "vendors": "Tedarikçiler ve yükleniciler",
+    "categories": "Kategoriler",
+    "files": "Dosyalar",
+    "unifi": "UniFi keşfi",
+    "messaging": "Ekip mesajlaşması",
+    "settings": "Ayarlar"
   },
   "top": {
     "theme": "Tema",
@@ -48,7 +62,10 @@
     "back": "Geri",
     "next": "İleri",
     "finish": "Bitir",
-    "got_it": "Anladım!"
+    "got_it": "Anladım!",
+    "new_wo": "+ İş emri",
+    "decline": "Reddet",
+    "submit_request": "Talep gönder"
   },
   "sections": {
     "assets_tree": "Bina → Oda → Ekipman → Parçalar",
@@ -71,7 +88,15 @@
     "all": "Tümü",
     "open": "Açık",
     "in_progress": "Devam Ediyor",
-    "done": "Tamamlandı"
+    "done": "Tamamlandı",
+    "priority": "Öncelik",
+    "status": "Durum",
+    "none": "Yok",
+    "low": "Düşük",
+    "medium": "Orta",
+    "high": "Yüksek",
+    "critical": "Kritik",
+    "on_hold": "Beklemede"
   },
   "status": {
     "operational": "Çalışıyor",
@@ -87,7 +112,10 @@
     "high": "Yüksek",
     "critical": "Kritik",
     "pm": "PM",
-    "reactive": "Arıza"
+    "reactive": "Arıza",
+    "on_hold": "Beklemede",
+    "pending": "Bekliyor",
+    "declined": "Reddedildi"
   },
   "settings": {
     "general": "Genel",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "İş Emri · Varlık Önizleme",
     "gear_linked_asset": "Bağlı Varlık",
     "gear_priority": "Öncelik"
+  },
+  "views": {
+    "list": "Liste görünümü",
+    "kanban": "Sütun görünümü",
+    "calendar": "Takvim görünümü"
+  },
+  "table": {
+    "id": "ID",
+    "status": "DURUM",
+    "title": "BAŞLIK",
+    "priority": "ÖNCELİK",
+    "worker": "TEKNİSYEN",
+    "location": "KONUM",
+    "asset": "VARLIK",
+    "description": "AÇIKLAMA",
+    "due": "SON TARİH",
+    "search": "Ara…",
+    "rows_per_page": "Sayfa başına satır",
+    "of": "/",
+    "clear": "Temizle",
+    "filter": "Filtrele",
+    "prev": "Önceki",
+    "next": "Sonraki",
+    "today": "Bugün"
+  },
+  "sidebar": {
+    "imports": "İçe aktarmaları aç",
+    "help": "Yardım / Sihirbaz",
+    "calendar": "Takvim",
+    "account": "Hesap",
+    "sign_out": "Çıkış",
+    "change_password": "Şifre değiştir"
   }
 }

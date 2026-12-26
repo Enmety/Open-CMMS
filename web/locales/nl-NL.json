@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Cockpit",
   "nav": {
     "cockpit": "Cockpit",
-    "assets": "Activa & Kaart",
+    "assets": "Assets",
     "work": "PM & Werkorders",
     "team": "Team & Audit",
-    "exports": "Rapporten"
+    "exports": "Rapporten",
+    "work_orders": "Werkorders",
+    "pm": "Preventief onderhoud",
+    "analytics": "Analyses",
+    "requests": "Aanvragen",
+    "locations": "Locaties",
+    "parts": "Onderdelen / Voorraad",
+    "meters": "Meters",
+    "people": "Mensen & teams",
+    "vendors": "Leveranciers & aannemers",
+    "categories": "Categorieën",
+    "files": "Bestanden",
+    "unifi": "UniFi-detectie",
+    "messaging": "Teamberichten",
+    "settings": "Instellingen"
   },
   "top": {
     "theme": "Thema",
@@ -48,7 +62,10 @@
     "back": "Terug",
     "next": "Volgende",
     "finish": "Voltooien",
-    "got_it": "Begrepen!"
+    "got_it": "Begrepen!",
+    "new_wo": "+ Werkorder",
+    "decline": "Afwijzen",
+    "submit_request": "Aanvraag indienen"
   },
   "sections": {
     "assets_tree": "Gebouw → Ruimte → Apparaat → Onderdelen",
@@ -71,7 +88,15 @@
     "all": "Alle",
     "open": "Open",
     "in_progress": "Bezig",
-    "done": "Klaar"
+    "done": "Klaar",
+    "priority": "Prioriteit",
+    "status": "Status",
+    "none": "Geen",
+    "low": "Laag",
+    "medium": "Middel",
+    "high": "Hoog",
+    "critical": "Kritiek",
+    "on_hold": "In de wacht"
   },
   "status": {
     "operational": "Operationeel",
@@ -87,7 +112,10 @@
     "high": "Hoog",
     "critical": "Kritiek",
     "pm": "PM",
-    "reactive": "Reactief"
+    "reactive": "Reactief",
+    "on_hold": "In de wacht",
+    "pending": "In behandeling",
+    "declined": "Afgewezen"
   },
   "settings": {
     "general": "Algemeen",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Order · Apparaatvoorbeeld",
     "gear_linked_asset": "Gekoppeld apparaat",
     "gear_priority": "Prioriteit"
+  },
+  "views": {
+    "list": "Lijstweergave",
+    "kanban": "Kolomweergave",
+    "calendar": "Kalenderweergave"
+  },
+  "table": {
+    "id": "ID",
+    "status": "STATUS",
+    "title": "TITEL",
+    "priority": "PRIORITEIT",
+    "worker": "MEDEWERKER",
+    "location": "LOCATIE",
+    "asset": "ASSET",
+    "description": "OMSCHRIJVING",
+    "due": "DEADLINE",
+    "search": "Zoeken…",
+    "rows_per_page": "Rijen per pagina",
+    "of": "van",
+    "clear": "Wissen",
+    "filter": "Filter",
+    "prev": "Vorige",
+    "next": "Volgende",
+    "today": "Vandaag"
+  },
+  "sidebar": {
+    "imports": "Importen openen",
+    "help": "Help / Wizard",
+    "calendar": "Kalender",
+    "account": "Account",
+    "sign_out": "Uitloggen",
+    "change_password": "Wachtwoord wijzigen"
   }
 }

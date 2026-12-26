@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · コックピット",
   "nav": {
     "cockpit": "コックピット",
-    "assets": "設備とマップ",
+    "assets": "資産",
     "work": "定期点検・作業指示",
     "team": "チームと監査",
-    "exports": "レポート・出力"
+    "exports": "レポート・出力",
+    "work_orders": "作業指示",
+    "pm": "予防保全",
+    "analytics": "分析",
+    "requests": "依頼",
+    "locations": "場所",
+    "parts": "部品・在庫",
+    "meters": "メーター",
+    "people": "人員・チーム",
+    "vendors": "業者・請負",
+    "categories": "カテゴリ",
+    "files": "ファイル",
+    "unifi": "UniFi 検出",
+    "messaging": "チーム連絡",
+    "settings": "設定"
   },
   "top": {
     "theme": "テーマ",
@@ -48,7 +62,10 @@
     "back": "戻る",
     "next": "次へ",
     "finish": "完了",
-    "got_it": "わかりました"
+    "got_it": "わかりました",
+    "new_wo": "+ 作業指示",
+    "decline": "却下",
+    "submit_request": "依頼を送信"
   },
   "sections": {
     "assets_tree": "建物 → 部屋 → 設備 → 部品",
@@ -71,7 +88,15 @@
     "all": "すべて",
     "open": "未着手",
     "in_progress": "作業中",
-    "done": "完了"
+    "done": "完了",
+    "priority": "優先度",
+    "status": "状態",
+    "none": "なし",
+    "low": "低",
+    "medium": "中",
+    "high": "高",
+    "critical": "最重要",
+    "on_hold": "保留"
   },
   "status": {
     "operational": "稼働中",
@@ -87,7 +112,10 @@
     "high": "高",
     "critical": "緊急",
     "pm": "定期",
-    "reactive": "突発"
+    "reactive": "突発",
+    "on_hold": "保留",
+    "pending": "保留中",
+    "declined": "却下"
   },
   "settings": {
     "general": "一般・ワークスペース",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "作業指示 · 設備プレビュー",
     "gear_linked_asset": "対象設備",
     "gear_priority": "優先度"
+  },
+  "views": {
+    "list": "リスト表示",
+    "kanban": "カラム表示",
+    "calendar": "カレンダー表示"
+  },
+  "table": {
+    "id": "ID",
+    "status": "状態",
+    "title": "タイトル",
+    "priority": "優先度",
+    "worker": "担当",
+    "location": "場所",
+    "asset": "資産名",
+    "description": "説明",
+    "due": "期限",
+    "search": "検索…",
+    "rows_per_page": "表示件数",
+    "of": "/",
+    "clear": "クリア",
+    "filter": "絞り込み",
+    "prev": "前へ",
+    "next": "次へ",
+    "today": "今日"
+  },
+  "sidebar": {
+    "imports": "インポート",
+    "help": "ヘルプ",
+    "calendar": "カレンダー",
+    "account": "アカウント",
+    "sign_out": "サインアウト",
+    "change_password": "パスワード変更"
   }
 }

@@ -71,6 +71,8 @@ func (s *Server) listAssignees(w http.ResponseWriter, r *http.Request, cu ctxUse
 			"role":         u.Role,
 			"teams_email":  u.TeamsEmail,
 			"slack_handle": u.SlackHandle,
+			"avatar_url":   u.AvatarURL,
+			"avatar_icon":  u.AvatarIcon,
 		})
 	}
 	writeJSON(w, http.StatusOK, out)

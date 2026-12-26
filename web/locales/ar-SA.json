@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · لوحة التحكم",
   "nav": {
     "cockpit": "لوحة التحكم",
-    "assets": "الأصول والخريطة",
+    "assets": "الأصول",
     "work": "الصيانة وأوامر العمل",
     "team": "الفريق والتدقيق",
-    "exports": "التقارير والتصدير"
+    "exports": "التقارير والتصدير",
+    "work_orders": "أوامر العمل",
+    "pm": "الصيانة الوقائية",
+    "analytics": "التحليلات",
+    "requests": "الطلبات",
+    "locations": "المواقع",
+    "parts": "القطع / المخزون",
+    "meters": "العدادات",
+    "people": "الأفراد والفرق",
+    "vendors": "الموردون والمقاولون",
+    "categories": "الفئات",
+    "files": "الملفات",
+    "unifi": "اكتشاف UniFi",
+    "messaging": "مراسلة الفريق",
+    "settings": "الإعدادات"
   },
   "top": {
     "theme": "المظهر",
@@ -41,14 +55,17 @@
     "close": "إغلاق",
     "print": "طباعة",
     "advance": "تقدم",
-    "approve": "اعتماد",
+    "approve": "موافقة",
     "log_inspect": "تسجيل فحص",
     "create_wo": "إنشاء أمر عمل",
     "create_pm": "إنشاء جدول صيانة",
     "back": "رجوع",
     "next": "التالي",
     "finish": "إنهاء",
-    "got_it": "فهمت!"
+    "got_it": "فهمت!",
+    "new_wo": "+ أمر عمل",
+    "decline": "رفض",
+    "submit_request": "إرسال الطلب"
   },
   "sections": {
     "assets_tree": "المبنى ← الغرفة ← المعدات ← المكونات",
@@ -71,7 +88,15 @@
     "all": "الكل",
     "open": "مفتوحة",
     "in_progress": "قيد التنفيذ",
-    "done": "مكتملة"
+    "done": "مكتملة",
+    "priority": "الأولوية",
+    "status": "الحالة",
+    "none": "لا شيء",
+    "low": "منخفضة",
+    "medium": "متوسطة",
+    "high": "عالية",
+    "critical": "حرجة",
+    "on_hold": "معلّق"
   },
   "status": {
     "operational": "يعمل",
@@ -80,14 +105,17 @@
     "open": "مفتوح",
     "in_progress": "قيد التنفيذ",
     "done": "مكتمل",
-    "approved": "معتمد",
+    "approved": "موافق عليه",
     "low": "منخفضة",
     "normal": "عادية",
     "medium": "متوسطة",
     "high": "عالية",
     "critical": "حرجة",
     "pm": "وقائي",
-    "reactive": "إصلاح"
+    "reactive": "إصلاح",
+    "on_hold": "معلّق",
+    "pending": "قيد الانتظار",
+    "declined": "مرفوض"
   },
   "settings": {
     "general": "عام / المساحة",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "أمر عمل · معاينة الأصل",
     "gear_linked_asset": "الأصل المرتبط",
     "gear_priority": "الأولوية"
+  },
+  "views": {
+    "list": "عرض القائمة",
+    "kanban": "عرض الأعمدة",
+    "calendar": "عرض التقويم"
+  },
+  "table": {
+    "id": "المعرّف",
+    "status": "الحالة",
+    "title": "العنوان",
+    "priority": "الأولوية",
+    "worker": "الفني",
+    "location": "الموقع",
+    "asset": "الأصل",
+    "description": "الوصف",
+    "due": "تاريخ الاستحقاق",
+    "search": "بحث…",
+    "rows_per_page": "صفوف لكل صفحة",
+    "of": "من",
+    "clear": "مسح",
+    "filter": "تصفية",
+    "prev": "السابق",
+    "next": "التالي",
+    "today": "اليوم"
+  },
+  "sidebar": {
+    "imports": "فتح الاستيراد",
+    "help": "المساعدة",
+    "calendar": "التقويم",
+    "account": "الحساب",
+    "sign_out": "تسجيل الخروج",
+    "change_password": "تغيير كلمة المرور"
   }
 }

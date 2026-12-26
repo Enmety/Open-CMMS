@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Cockpit",
   "nav": {
     "cockpit": "Cockpit",
-    "assets": "Anlagen & Karte",
+    "assets": "Anlagen",
     "work": "Wartung & Aufträge",
     "team": "Team & Audit",
-    "exports": "Berichte & Export"
+    "exports": "Berichte & Export",
+    "work_orders": "Arbeitsaufträge",
+    "pm": "Vorbeugende Wartung",
+    "analytics": "Analysen",
+    "requests": "Anfragen",
+    "locations": "Standorte",
+    "parts": "Teile / Lager",
+    "meters": "Zähler",
+    "people": "Personal & Teams",
+    "vendors": "Lieferanten & Auftragnehmer",
+    "categories": "Kategorien",
+    "files": "Dateien",
+    "unifi": "UniFi-Erkennung",
+    "messaging": "Team-Chat",
+    "settings": "Einstellungen"
   },
   "top": {
     "theme": "Design",
@@ -48,7 +62,10 @@
     "back": "Zurück",
     "next": "Weiter",
     "finish": "Fertig",
-    "got_it": "Verstanden!"
+    "got_it": "Verstanden!",
+    "new_wo": "+ Auftrag",
+    "decline": "Ablehnen",
+    "submit_request": "Anfrage senden"
   },
   "sections": {
     "assets_tree": "Gebäude → Raum → Gerät → Komponenten",
@@ -71,7 +88,15 @@
     "all": "Alle",
     "open": "Offen",
     "in_progress": "In Arbeit",
-    "done": "Erledigt"
+    "done": "Erledigt",
+    "priority": "Priorität",
+    "status": "Status",
+    "none": "Keine",
+    "low": "Niedrig",
+    "medium": "Mittel",
+    "high": "Hoch",
+    "critical": "Kritisch",
+    "on_hold": "Pausiert"
   },
   "status": {
     "operational": "Betriebsbereit",
@@ -87,7 +112,10 @@
     "high": "Hoch",
     "critical": "Kritisch",
     "pm": "PM",
-    "reactive": "Reaktiv"
+    "reactive": "Reaktiv",
+    "on_hold": "Pausiert",
+    "pending": "Ausstehend",
+    "declined": "Abgelehnt"
   },
   "settings": {
     "general": "Allgemein",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Auftrag · Anlagen-Vorschau",
     "gear_linked_asset": "Verknüpfte Anlage",
     "gear_priority": "Priorität"
+  },
+  "views": {
+    "list": "Listenansicht",
+    "kanban": "Spaltenansicht",
+    "calendar": "Kalenderansicht"
+  },
+  "table": {
+    "id": "ID",
+    "status": "STATUS",
+    "title": "TITEL",
+    "priority": "PRIORITÄT",
+    "worker": "BEARBEITER",
+    "location": "STANDORT",
+    "asset": "ANLAGE",
+    "description": "BESCHREIBUNG",
+    "due": "FÄLLIG",
+    "search": "Suchen…",
+    "rows_per_page": "Zeilen pro Seite",
+    "of": "von",
+    "clear": "Leeren",
+    "filter": "Filter",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "today": "Heute"
+  },
+  "sidebar": {
+    "imports": "Importe öffnen",
+    "help": "Hilfe / Assistent",
+    "calendar": "Kalender",
+    "account": "Konto",
+    "sign_out": "Abmelden",
+    "change_password": "Passwort ändern"
   }
 }

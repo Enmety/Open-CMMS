@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Bảng Điều Khiển",
   "nav": {
     "cockpit": "Tổng Quan",
-    "assets": "Tài Sản & Bản Đồ",
+    "assets": "Tài sản",
     "work": "Bảo Trì & Công Việc",
     "team": "Nhóm & Nhật Ký",
-    "exports": "Báo Cáo & Xuất"
+    "exports": "Báo Cáo & Xuất",
+    "work_orders": "Lệnh công việc",
+    "pm": "Bảo trì phòng ngừa",
+    "analytics": "Phân tích",
+    "requests": "Yêu cầu",
+    "locations": "Vị trí",
+    "parts": "Phụ tùng / Kho",
+    "meters": "Đồng hồ",
+    "people": "Nhân sự & nhóm",
+    "vendors": "Nhà cung cấp & thầu phụ",
+    "categories": "Danh mục",
+    "files": "Tệp",
+    "unifi": "Khám phá UniFi",
+    "messaging": "Nhắn tin nhóm",
+    "settings": "Cài đặt"
   },
   "top": {
     "theme": "Giao Diện",
@@ -48,7 +62,10 @@
     "back": "Quay Lại",
     "next": "Tiếp",
     "finish": "Xong",
-    "got_it": "Đã Hiểu!"
+    "got_it": "Đã Hiểu!",
+    "new_wo": "+ Lệnh công việc",
+    "decline": "Từ chối",
+    "submit_request": "Gửi yêu cầu"
   },
   "sections": {
     "assets_tree": "Tòa Nhà → Phòng → Thiết Bị → Linh Kiện",
@@ -71,7 +88,15 @@
     "all": "Tất Cả",
     "open": "Mở",
     "in_progress": "Đang Làm",
-    "done": "Hoàn Thành"
+    "done": "Hoàn Thành",
+    "priority": "Ưu tiên",
+    "status": "Trạng thái",
+    "none": "Không",
+    "low": "Thấp",
+    "medium": "Trung bình",
+    "high": "Cao",
+    "critical": "Khẩn cấp",
+    "on_hold": "Tạm dừng"
   },
   "status": {
     "operational": "Đang Hoạt Động",
@@ -80,14 +105,17 @@
     "open": "Mở",
     "in_progress": "Đang Làm",
     "done": "Hoàn Thành",
-    "approved": "Đã Duyệt",
+    "approved": "Đã duyệt",
     "low": "Thấp",
     "normal": "Bình Thường",
     "medium": "Trung Bình",
     "high": "Cao",
     "critical": "Khẩn Cấp",
     "pm": "Định Kỳ",
-    "reactive": "Sửa Chữa"
+    "reactive": "Sửa Chữa",
+    "on_hold": "Tạm dừng",
+    "pending": "Chờ xử lý",
+    "declined": "Từ chối"
   },
   "settings": {
     "general": "Chung",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Phiếu Việc · Xem Nhanh Tài Sản",
     "gear_linked_asset": "Tài sản liên kết",
     "gear_priority": "Ưu tiên"
+  },
+  "views": {
+    "list": "Xem danh sách",
+    "kanban": "Xem cột",
+    "calendar": "Xem lịch"
+  },
+  "table": {
+    "id": "ID",
+    "status": "TRẠNG THÁI",
+    "title": "TIÊU ĐỀ",
+    "priority": "ƯU TIÊN",
+    "worker": "NHÂN VIÊN",
+    "location": "VỊ TRÍ",
+    "asset": "TÀI SẢN",
+    "description": "MÔ TẢ",
+    "due": "HẠN",
+    "search": "Tìm kiếm…",
+    "rows_per_page": "Số dòng mỗi trang",
+    "of": "của",
+    "clear": "Xóa",
+    "filter": "Lọc",
+    "prev": "Trước",
+    "next": "Sau",
+    "today": "Hôm nay"
+  },
+  "sidebar": {
+    "imports": "Mở nhập dữ liệu",
+    "help": "Trợ giúp",
+    "calendar": "Lịch",
+    "account": "Tài khoản",
+    "sign_out": "Đăng xuất",
+    "change_password": "Đổi mật khẩu"
   }
 }

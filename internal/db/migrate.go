@@ -223,7 +223,10 @@ func Migrate(sqlDB *sql.DB) error {
 	if err := migrateV4(sqlDB); err != nil {
 		return err
 	}
-	return migrateV5(sqlDB)
+	if err := migrateV5(sqlDB); err != nil {
+		return err
+	}
+	return migrateV6(sqlDB)
 }
 
 const schemaV2 = `
@@ -342,6 +345,98 @@ func migrateV5(sqlDB *sql.DB) error {
 	}
 	if n == 0 {
 		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (5, ?)`, time.Now().UTC().Format(time.RFC3339))
+		return err
+	}
+	return nil
+}
+
+const schemaV6 = `
+CREATE TABLE IF NOT EXISTS work_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT,
+  asset_id INTEGER REFERENCES assets(id),
+  location_id INTEGER REFERENCES locations(id),
+  priority TEXT NOT NULL DEFAULT 'normal',
+  status TEXT NOT NULL DEFAULT 'pending',
+  requester_id INTEGER REFERENCES users(id),
+  requester_name TEXT NOT NULL DEFAULT '',
+  work_order_id INTEGER REFERENCES work_orders(id),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  decided_at TEXT,
+  decided_by TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_work_requests_status ON work_requests(status);
+
+CREATE TABLE IF NOT EXISTS meters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  asset_id INTEGER REFERENCES assets(id),
+  meter_type TEXT NOT NULL DEFAULT 'runtime_hours',
+  unit TEXT NOT NULL DEFAULT 'hours',
+  threshold REAL NOT NULL DEFAULT 0,
+  last_value REAL NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS meter_readings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  meter_id INTEGER NOT NULL REFERENCES meters(id) ON DELETE CASCADE,
+  value REAL NOT NULL,
+  notes TEXT,
+  recorded_by TEXT,
+  recorded_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_meter_readings_meter ON meter_readings(meter_id);
+
+CREATE TABLE IF NOT EXISTS categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'both',
+  color TEXT NOT NULL DEFAULT '#6366f1',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS files (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL DEFAULT '',
+  filename TEXT NOT NULL,
+  original_name TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'document',
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  notes TEXT,
+  uploaded_by TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+`
+
+func migrateV6(sqlDB *sql.DB) error {
+	if _, err := sqlDB.Exec(schemaV6); err != nil {
+		return fmt.Errorf("migrate v6 tables: %w", err)
+	}
+	if err := addColumn(sqlDB, "users", "avatar_url", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v6 users.avatar_url: %w", err)
+	}
+	if err := addColumn(sqlDB, "users", "avatar_icon", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v6 users.avatar_icon: %w", err)
+	}
+	if err := addColumn(sqlDB, "vendors", "specialties", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return fmt.Errorf("migrate v6 vendors.specialties: %w", err)
+	}
+	if err := addColumn(sqlDB, "parts", "reorder_level", "REAL NOT NULL DEFAULT 0"); err != nil {
+		return fmt.Errorf("migrate v6 parts.reorder_level: %w", err)
+	}
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 6`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (6, ?)`, time.Now().UTC().Format(time.RFC3339))
 		return err
 	}
 	return nil
