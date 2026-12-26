@@ -181,4 +181,4 @@ Open-CMMS is released under the **MIT License**. See [LICENSE](LICENSE).
 
 ## Contact
 
-Questions or feedback: [CONTACT-LINK-PENDING]
+Questions or feedback: open a [GitHub Issue](https://github.com/Enmety/Open-CMMS/issues) or reach out on X ([@enmety](https://x.com/enmety)).
