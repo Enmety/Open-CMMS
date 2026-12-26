@@ -13,6 +13,8 @@ type User struct {
 	TOTPEnabled         bool                     `json:"totp_enabled"`
 	TeamsEmail          string                   `json:"teams_email"`
 	SlackHandle         string                   `json:"slack_handle"`
+	AvatarURL           string                   `json:"avatar_url"`
+	AvatarIcon          string                   `json:"avatar_icon"`
 	CreatedAt           string                   `json:"created_at"`
 	PasswordHash        string                   `json:"-"`
 	TOTPSecret          string                   `json:"-"`
@@ -36,6 +38,7 @@ type Vendor struct {
 	ContactName string `json:"contact_name"`
 	Phone       string `json:"phone"`
 	Email       string `json:"email"`
+	Specialties string `json:"specialties"`
 	Notes       string `json:"notes"`
 	CreatedAt   string `json:"created_at"`
 	UpdatedAt   string `json:"updated_at"`
@@ -107,10 +110,73 @@ type Part struct {
 	VendorID             *int64  `json:"vendor_id"`
 	QtyOnHand            float64 `json:"qty_on_hand"`
 	UnitCost             float64 `json:"unit_cost"`
+	ReorderLevel         float64 `json:"reorder_level"`
 	ManufacturerLifeDays *int    `json:"manufacturer_life_days"`
 	Notes                string  `json:"notes"`
 	CreatedAt            string  `json:"created_at"`
 	UpdatedAt            string  `json:"updated_at"`
+}
+
+type WorkRequest struct {
+	ID            int64  `json:"id"`
+	Title         string `json:"title"`
+	Description   string `json:"description"`
+	AssetID       *int64 `json:"asset_id"`
+	LocationID    *int64 `json:"location_id"`
+	Priority      string `json:"priority"`
+	Status        string `json:"status"`
+	RequesterID   *int64 `json:"requester_id"`
+	RequesterName string `json:"requester_name"`
+	WorkOrderID   *int64 `json:"work_order_id"`
+	CreatedAt     string `json:"created_at"`
+	UpdatedAt     string `json:"updated_at"`
+	DecidedAt     string `json:"decided_at"`
+	DecidedBy     string `json:"decided_by"`
+}
+
+type Meter struct {
+	ID        int64   `json:"id"`
+	Name      string  `json:"name"`
+	AssetID   *int64  `json:"asset_id"`
+	MeterType string  `json:"meter_type"`
+	Unit      string  `json:"unit"`
+	Threshold float64 `json:"threshold"`
+	LastValue float64 `json:"last_value"`
+	CreatedAt string  `json:"created_at"`
+	UpdatedAt string  `json:"updated_at"`
+}
+
+type MeterReading struct {
+	ID         int64   `json:"id"`
+	MeterID    int64   `json:"meter_id"`
+	Value      float64 `json:"value"`
+	Notes      string  `json:"notes"`
+	RecordedBy string  `json:"recorded_by"`
+	RecordedAt string  `json:"recorded_at"`
+}
+
+type Category struct {
+	ID        int64  `json:"id"`
+	Name      string `json:"name"`
+	Kind      string `json:"kind"`
+	Color     string `json:"color"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+type FileRecord struct {
+	ID           int64  `json:"id"`
+	Title        string `json:"title"`
+	Filename     string `json:"filename"`
+	OriginalName string `json:"original_name"`
+	ContentType  string `json:"content_type"`
+	Kind         string `json:"kind"`
+	SizeBytes    int64  `json:"size_bytes"`
+	Notes        string `json:"notes"`
+	UploadedBy   string `json:"uploaded_by"`
+	URL          string `json:"url"`
+	CreatedAt    string `json:"created_at"`
+	UpdatedAt    string `json:"updated_at"`
 }
 
 type PartUsage struct {

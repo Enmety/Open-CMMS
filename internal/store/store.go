@@ -86,8 +86,8 @@ func (s *Store) ListAudit(limit int) ([]models.AuditEntry, error) {
 func scanUser(scanner interface{ Scan(dest ...any) error }) (models.User, error) {
 	var u models.User
 	var view, edit, manage, approve, export, totp, mustChange, loginEnabled int
-	var secret, teamsEmail, slackHandle, permsJSON sql.NullString
-	err := scanner.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &view, &edit, &manage, &approve, &export, &secret, &totp, &teamsEmail, &slackHandle, &mustChange, &permsJSON, &loginEnabled, &u.CreatedAt)
+	var secret, teamsEmail, slackHandle, permsJSON, avatarURL, avatarIcon sql.NullString
+	err := scanner.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &view, &edit, &manage, &approve, &export, &secret, &totp, &teamsEmail, &slackHandle, &mustChange, &permsJSON, &loginEnabled, &avatarURL, &avatarIcon, &u.CreatedAt)
 	if err != nil {
 		return u, err
 	}
@@ -105,11 +105,13 @@ func scanUser(scanner interface{ Scan(dest ...any) error }) (models.User, error)
 	u.MustChangePassword = asBool(mustChange)
 	u.PermissionsJSON = scanNullString(permsJSON)
 	u.LoginEnabled = asBool(loginEnabled)
+	u.AvatarURL = scanNullString(avatarURL)
+	u.AvatarIcon = scanNullString(avatarIcon)
 	u.DetailedPermissions = auth.ResolveDetailedPermissions(u.Role, u.Permissions, u.PermissionsJSON, u.LoginEnabled)
 	return u, nil
 }
 
-const userCols = `id, username, password_hash, role, perm_view_assets, perm_edit_custom_fields, perm_manage_work_orders, perm_approve_pms, perm_export_reports, totp_secret, totp_enabled, teams_email, slack_handle, must_change_password, permissions_json, login_enabled, created_at`
+const userCols = `id, username, password_hash, role, perm_view_assets, perm_edit_custom_fields, perm_manage_work_orders, perm_approve_pms, perm_export_reports, totp_secret, totp_enabled, teams_email, slack_handle, must_change_password, permissions_json, login_enabled, avatar_url, avatar_icon, created_at`
 
 func (s *Store) UserCount() (int, error) {
 	var n int

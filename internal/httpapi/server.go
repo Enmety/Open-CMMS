@@ -51,6 +51,8 @@ func New(st *store.Store, secureCookies bool, dataDir string) *Server {
 		dataDir = "./data"
 	}
 	_ = os.MkdirAll(filepath.Join(dataDir, "photos"), 0o755)
+	_ = os.MkdirAll(filepath.Join(dataDir, "files"), 0o755)
+	_ = os.MkdirAll(filepath.Join(dataDir, "avatars"), 0o755)
 	layout, _ := config.EnsureImportsLayout(dataDir, "")
 	s := &Server{Store: st, Secure: secureCookies, DataDir: dataDir, ImportsDir: layout.ImportsDir, mux: http.NewServeMux(), limit: newLoginLimiter()}
 	s.routes()
@@ -96,6 +98,28 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("DELETE /api/locations/{id}", s.auth(s.deleteLocation))
 	s.mux.HandleFunc("GET /api/vendors", s.auth(s.listVendors))
 	s.mux.HandleFunc("POST /api/vendors", s.auth(s.createVendor))
+	s.mux.HandleFunc("PUT /api/vendors/{id}", s.auth(s.updateVendor))
+	s.mux.HandleFunc("DELETE /api/vendors/{id}", s.auth(s.deleteVendor))
+	s.mux.HandleFunc("GET /api/requests", s.auth(s.listRequests))
+	s.mux.HandleFunc("POST /api/requests", s.auth(s.createRequest))
+	s.mux.HandleFunc("POST /api/requests/{id}/approve", s.auth(s.approveRequest))
+	s.mux.HandleFunc("POST /api/requests/{id}/decline", s.auth(s.declineRequest))
+	s.mux.HandleFunc("GET /api/meters", s.auth(s.listMeters))
+	s.mux.HandleFunc("POST /api/meters", s.auth(s.createMeter))
+	s.mux.HandleFunc("PUT /api/meters/{id}", s.auth(s.updateMeter))
+	s.mux.HandleFunc("DELETE /api/meters/{id}", s.auth(s.deleteMeter))
+	s.mux.HandleFunc("GET /api/meters/{id}/readings", s.auth(s.listMeterReadings))
+	s.mux.HandleFunc("POST /api/meters/{id}/readings", s.auth(s.createMeterReading))
+	s.mux.HandleFunc("GET /api/categories", s.auth(s.listCategories))
+	s.mux.HandleFunc("POST /api/categories", s.auth(s.createCategory))
+	s.mux.HandleFunc("PUT /api/categories/{id}", s.auth(s.updateCategory))
+	s.mux.HandleFunc("DELETE /api/categories/{id}", s.auth(s.deleteCategory))
+	s.mux.HandleFunc("GET /api/files", s.auth(s.listFiles))
+	s.mux.HandleFunc("POST /api/files", s.auth(s.uploadFile))
+	s.mux.HandleFunc("GET /api/files/{id}/file", s.auth(s.fileContent))
+	s.mux.HandleFunc("DELETE /api/files/{id}", s.auth(s.deleteFile))
+	s.mux.HandleFunc("POST /api/users/{id}/avatar", s.auth(s.setUserAvatar))
+	s.mux.HandleFunc("GET /api/avatars/{filename}", s.auth(s.serveAvatar))
 	s.mux.HandleFunc("GET /api/assets", s.auth(s.listAssets))
 	s.mux.HandleFunc("POST /api/assets", s.auth(s.createAsset))
 	s.mux.HandleFunc("PUT /api/assets/{id}", s.auth(s.updateAsset))
@@ -1228,6 +1252,8 @@ func publicUser(u models.User) map[string]any {
 		"totp_enabled":         u.TOTPEnabled,
 		"teams_email":          u.TeamsEmail,
 		"slack_handle":         u.SlackHandle,
+		"avatar_url":           u.AvatarURL,
+		"avatar_icon":          u.AvatarIcon,
 		"created_at":           u.CreatedAt,
 	}
 }
