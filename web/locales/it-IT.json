@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Cruscotto",
   "nav": {
     "cockpit": "Cruscotto",
-    "assets": "Beni & Mappa",
+    "assets": "Asset",
     "work": "PM & Ordini",
     "team": "Team & Audit",
-    "exports": "Report & Export"
+    "exports": "Report & Export",
+    "work_orders": "Ordini di lavoro",
+    "pm": "Manutenzione preventiva",
+    "analytics": "Analisi",
+    "requests": "Richieste",
+    "locations": "Ubicazioni",
+    "parts": "Ricambi / Magazzino",
+    "meters": "Contatori",
+    "people": "Persone e team",
+    "vendors": "Fornitori e appaltatori",
+    "categories": "Categorie",
+    "files": "File",
+    "unifi": "Rilevamento UniFi",
+    "messaging": "Messaggistica team",
+    "settings": "Impostazioni"
   },
   "top": {
     "theme": "Tema",
@@ -48,7 +62,10 @@
     "back": "Indietro",
     "next": "Avanti",
     "finish": "Fine",
-    "got_it": "Capito!"
+    "got_it": "Capito!",
+    "new_wo": "+ Ordine di lavoro",
+    "decline": "Rifiuta",
+    "submit_request": "Invia richiesta"
   },
   "sections": {
     "assets_tree": "Edificio → Stanza → Attrezzatura → Componenti",
@@ -71,7 +88,15 @@
     "all": "Tutti",
     "open": "Aperti",
     "in_progress": "In Corso",
-    "done": "Completati"
+    "done": "Completati",
+    "priority": "Priorità",
+    "status": "Stato",
+    "none": "Nessuna",
+    "low": "Bassa",
+    "medium": "Media",
+    "high": "Alta",
+    "critical": "Critica",
+    "on_hold": "In sospeso"
   },
   "status": {
     "operational": "Operativo",
@@ -87,7 +112,10 @@
     "high": "Alta",
     "critical": "Critica",
     "pm": "PM",
-    "reactive": "Correttivo"
+    "reactive": "Correttivo",
+    "on_hold": "In sospeso",
+    "pending": "In attesa",
+    "declined": "Rifiutato"
   },
   "settings": {
     "general": "Generale",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Ordine · Anteprima Bene",
     "gear_linked_asset": "Bene Collegato",
     "gear_priority": "Priorità"
+  },
+  "views": {
+    "list": "Vista elenco",
+    "kanban": "Vista colonne",
+    "calendar": "Vista calendario"
+  },
+  "table": {
+    "id": "ID",
+    "status": "STATO",
+    "title": "TITOLO",
+    "priority": "PRIORITÀ",
+    "worker": "OPERATORE",
+    "location": "SITO",
+    "asset": "ASSET",
+    "description": "DESCRIZIONE",
+    "due": "SCADENZA",
+    "search": "Cerca…",
+    "rows_per_page": "Righe per pagina",
+    "of": "di",
+    "clear": "Pulisci",
+    "filter": "Filtra",
+    "prev": "Prec.",
+    "next": "Succ.",
+    "today": "Oggi"
+  },
+  "sidebar": {
+    "imports": "Apri importazioni",
+    "help": "Guida / Procedura",
+    "calendar": "Calendario",
+    "account": "Account",
+    "sign_out": "Esci",
+    "change_password": "Cambia password"
   }
 }

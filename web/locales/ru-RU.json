@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Панель",
   "nav": {
     "cockpit": "Панель",
-    "assets": "Активы и Карта",
+    "assets": "Активы",
     "work": "ТО и Заявки",
     "team": "Команда и Аудит",
-    "exports": "Отчёты и Экспорт"
+    "exports": "Отчёты и Экспорт",
+    "work_orders": "Наряды",
+    "pm": "Плановое ТО",
+    "analytics": "Аналитика",
+    "requests": "Заявки",
+    "locations": "Локации",
+    "parts": "Запчасти / Склад",
+    "meters": "Счётчики",
+    "people": "Люди и команды",
+    "vendors": "Поставщики и подрядчики",
+    "categories": "Категории",
+    "files": "Файлы",
+    "unifi": "Обнаружение UniFi",
+    "messaging": "Командный чат",
+    "settings": "Настройки"
   },
   "top": {
     "theme": "Тема",
@@ -41,14 +55,17 @@
     "close": "Закрыть",
     "print": "Печать",
     "advance": "Далее",
-    "approve": "Утвердить",
+    "approve": "Одобрить",
     "log_inspect": "Записать осмотр",
     "create_wo": "Создать заявку",
     "create_pm": "Создать план ТО",
     "back": "Назад",
     "next": "Далее",
     "finish": "Готово",
-    "got_it": "Понятно!"
+    "got_it": "Понятно!",
+    "new_wo": "+ Наряд",
+    "decline": "Отклонить",
+    "submit_request": "Отправить заявку"
   },
   "sections": {
     "assets_tree": "Здание → Комната → Оборудование → Узлы",
@@ -71,7 +88,15 @@
     "all": "Все",
     "open": "Открытые",
     "in_progress": "В работе",
-    "done": "Готово"
+    "done": "Готово",
+    "priority": "Приоритет",
+    "status": "Статус",
+    "none": "Нет",
+    "low": "Низкий",
+    "medium": "Средний",
+    "high": "Высокий",
+    "critical": "Критический",
+    "on_hold": "На паузе"
   },
   "status": {
     "operational": "Исправно",
@@ -80,14 +105,17 @@
     "open": "Открыта",
     "in_progress": "В работе",
     "done": "Выполнена",
-    "approved": "Утверждено",
+    "approved": "Одобрено",
     "low": "Низкий",
     "normal": "Обычный",
     "medium": "Средний",
     "high": "Высокий",
     "critical": "Критический",
     "pm": "ТО",
-    "reactive": "Ремонт"
+    "reactive": "Ремонт",
+    "on_hold": "На паузе",
+    "pending": "Ожидает",
+    "declined": "Отклонено"
   },
   "settings": {
     "general": "Общие",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Заявка · Просмотр актива",
     "gear_linked_asset": "Связанный актив",
     "gear_priority": "Приоритет"
+  },
+  "views": {
+    "list": "Список",
+    "kanban": "Колонки",
+    "calendar": "Календарь"
+  },
+  "table": {
+    "id": "ID",
+    "status": "СТАТУС",
+    "title": "НАЗВАНИЕ",
+    "priority": "ПРИОРИТЕТ",
+    "worker": "ИСПОЛНИТЕЛЬ",
+    "location": "ЛОКАЦИЯ",
+    "asset": "АКТИВ",
+    "description": "ОПИСАНИЕ",
+    "due": "СРОК",
+    "search": "Поиск…",
+    "rows_per_page": "Строк на странице",
+    "of": "из",
+    "clear": "Сброс",
+    "filter": "Фильтр",
+    "prev": "Назад",
+    "next": "Далее",
+    "today": "Сегодня"
+  },
+  "sidebar": {
+    "imports": "Импорты",
+    "help": "Справка",
+    "calendar": "Календарь",
+    "account": "Аккаунт",
+    "sign_out": "Выйти",
+    "change_password": "Сменить пароль"
   }
 }

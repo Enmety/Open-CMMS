@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Tablero",
   "nav": {
     "cockpit": "Tablero",
-    "assets": "Activos y Mapa",
+    "assets": "Activos",
     "work": "PM y Órdenes",
     "team": "Equipo y Auditoría",
-    "exports": "Reportes y Exportar"
+    "exports": "Reportes y Exportar",
+    "work_orders": "Órdenes de trabajo",
+    "pm": "Mantenimiento preventivo",
+    "analytics": "Analítica",
+    "requests": "Solicitudes",
+    "locations": "Ubicaciones",
+    "parts": "Refacciones / Inventario",
+    "meters": "Medidores",
+    "people": "Personal y equipos",
+    "vendors": "Proveedores y contratistas",
+    "categories": "Categorías",
+    "files": "Archivos",
+    "unifi": "Descubrimiento UniFi",
+    "messaging": "Mensajería del equipo",
+    "settings": "Configuración"
   },
   "top": {
     "theme": "Tema",
@@ -48,7 +62,10 @@
     "back": "Atrás",
     "next": "Siguiente",
     "finish": "Finalizar",
-    "got_it": "¡Entendido!"
+    "got_it": "¡Entendido!",
+    "new_wo": "+ Orden de trabajo",
+    "decline": "Rechazar",
+    "submit_request": "Enviar solicitud"
   },
   "sections": {
     "assets_tree": "Edificio → Cuarto → Equipo → Componentes",
@@ -71,7 +88,15 @@
     "all": "Todas",
     "open": "Abiertas",
     "in_progress": "En Progreso",
-    "done": "Listas"
+    "done": "Listas",
+    "priority": "Prioridad",
+    "status": "Estado",
+    "none": "Ninguna",
+    "low": "Baja",
+    "medium": "Media",
+    "high": "Alta",
+    "critical": "Crítica",
+    "on_hold": "En espera"
   },
   "status": {
     "operational": "Operativo",
@@ -80,14 +105,17 @@
     "open": "Abierto",
     "in_progress": "En Progreso",
     "done": "Completado",
-    "approved": "Aprobado",
+    "approved": "Aprobada",
     "low": "Baja",
     "normal": "Normal",
     "medium": "Media",
     "high": "Alta",
     "critical": "Crítica",
     "pm": "PM",
-    "reactive": "Reactiva"
+    "reactive": "Reactiva",
+    "on_hold": "En espera",
+    "pending": "Pendiente",
+    "declined": "Rechazada"
   },
   "settings": {
     "general": "General / Espacio",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Orden · Vista del Activo",
     "gear_linked_asset": "Activo Vinculado",
     "gear_priority": "Prioridad"
+  },
+  "views": {
+    "list": "Vista de lista",
+    "kanban": "Vista de columnas",
+    "calendar": "Vista de calendario"
+  },
+  "table": {
+    "id": "ID",
+    "status": "ESTADO",
+    "title": "TÍTULO",
+    "priority": "PRIORIDAD",
+    "worker": "TÉCNICO",
+    "location": "UBICACIÓN",
+    "asset": "ACTIVO",
+    "description": "DESCRIPCIÓN",
+    "due": "VENCIMIENTO",
+    "search": "Buscar…",
+    "rows_per_page": "Filas por página",
+    "of": "de",
+    "clear": "Limpiar",
+    "filter": "Filtrar",
+    "prev": "Ant.",
+    "next": "Sig.",
+    "today": "Hoy"
+  },
+  "sidebar": {
+    "imports": "Abrir importaciones",
+    "help": "Ayuda / Asistente",
+    "calendar": "Calendario",
+    "account": "Cuenta",
+    "sign_out": "Cerrar sesión",
+    "change_password": "Cambiar contraseña"
   }
 }

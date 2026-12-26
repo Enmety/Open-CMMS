@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Cockpit",
   "nav": {
     "cockpit": "Cockpit",
-    "assets": "Tillgångar & Karta",
+    "assets": "Tillgångar",
     "work": "PM & Arbetsorder",
     "team": "Team & Logg",
-    "exports": "Rapporter"
+    "exports": "Rapporter",
+    "work_orders": "Arbetsorder",
+    "pm": "Förebyggande underhåll",
+    "analytics": "Analys",
+    "requests": "Förfrågningar",
+    "locations": "Platser",
+    "parts": "Delar / Lager",
+    "meters": "Mätare",
+    "people": "Personal och team",
+    "vendors": "Leverantörer och entreprenörer",
+    "categories": "Kategorier",
+    "files": "Filer",
+    "unifi": "UniFi-upptäckt",
+    "messaging": "Teammeddelanden",
+    "settings": "Inställningar"
   },
   "top": {
     "theme": "Tema",
@@ -48,7 +62,10 @@
     "back": "Tillbaka",
     "next": "Nästa",
     "finish": "Klar",
-    "got_it": "Uppfattat!"
+    "got_it": "Uppfattat!",
+    "new_wo": "+ Arbetsorder",
+    "decline": "Avvisa",
+    "submit_request": "Skicka förfrågan"
   },
   "sections": {
     "assets_tree": "Byggnad → Rum → Utrustning → Delar",
@@ -71,7 +88,15 @@
     "all": "Alla",
     "open": "Öppna",
     "in_progress": "Pågår",
-    "done": "Klart"
+    "done": "Klart",
+    "priority": "Prioritet",
+    "status": "Status",
+    "none": "Ingen",
+    "low": "Låg",
+    "medium": "Medel",
+    "high": "Hög",
+    "critical": "Kritisk",
+    "on_hold": "Pausad"
   },
   "status": {
     "operational": "I drift",
@@ -87,7 +112,10 @@
     "high": "Hög",
     "critical": "Kritisk",
     "pm": "PM",
-    "reactive": "Akut"
+    "reactive": "Akut",
+    "on_hold": "Pausad",
+    "pending": "Väntar",
+    "declined": "Avvisad"
   },
   "settings": {
     "general": "Allmänt",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Arbetsorder · Förhandsvisning",
     "gear_linked_asset": "Kopplad tillgång",
     "gear_priority": "Prioritet"
+  },
+  "views": {
+    "list": "Listvy",
+    "kanban": "Kolumnvy",
+    "calendar": "Kalendervy"
+  },
+  "table": {
+    "id": "ID",
+    "status": "STATUS",
+    "title": "TITEL",
+    "priority": "PRIORITET",
+    "worker": "TEKNIKER",
+    "location": "PLATS",
+    "asset": "TILLGÅNG",
+    "description": "BESKRIVNING",
+    "due": "FÖRFALLO",
+    "search": "Sök…",
+    "rows_per_page": "Rader per sida",
+    "of": "av",
+    "clear": "Rensa",
+    "filter": "Filtrera",
+    "prev": "Föreg.",
+    "next": "Nästa",
+    "today": "Idag"
+  },
+  "sidebar": {
+    "imports": "Öppna import",
+    "help": "Hjälp / Guide",
+    "calendar": "Kalender",
+    "account": "Konto",
+    "sign_out": "Logga ut",
+    "change_password": "Byt lösenord"
   }
 }

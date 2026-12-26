@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Cockpit",
   "nav": {
     "cockpit": "Cockpit",
-    "assets": "Assets & Map",
+    "assets": "Assets",
     "work": "PMs & Work Orders",
     "team": "Team & Audit",
-    "exports": "Reports & Exports"
+    "exports": "Reports & Exports",
+    "work_orders": "Work Orders",
+    "pm": "Preventive Maintenance",
+    "analytics": "Analytics",
+    "requests": "Requests",
+    "locations": "Locations",
+    "parts": "Parts / Inventory",
+    "meters": "Meters",
+    "people": "People & Teams",
+    "vendors": "Vendors & Contractors",
+    "categories": "Categories",
+    "files": "Files",
+    "unifi": "UniFi Discovery",
+    "messaging": "Team Messaging",
+    "settings": "Settings"
   },
   "top": {
     "theme": "Theme",
@@ -48,7 +62,10 @@
     "back": "Back",
     "next": "Next",
     "finish": "Finish",
-    "got_it": "Got it!"
+    "got_it": "Got it!",
+    "new_wo": "+ Work Order",
+    "decline": "Decline",
+    "submit_request": "Submit Request"
   },
   "sections": {
     "assets_tree": "Building → Room → Equipment → Components",
@@ -71,7 +88,15 @@
     "all": "All",
     "open": "Open",
     "in_progress": "In Progress",
-    "done": "Done"
+    "done": "Done",
+    "priority": "Priority",
+    "status": "Status",
+    "none": "None",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical",
+    "on_hold": "On Hold"
   },
   "status": {
     "operational": "Operational",
@@ -87,7 +112,10 @@
     "high": "High",
     "critical": "Critical",
     "pm": "PM",
-    "reactive": "Reactive"
+    "reactive": "Reactive",
+    "on_hold": "On Hold",
+    "pending": "Pending",
+    "declined": "Declined"
   },
   "settings": {
     "general": "General / Workspace",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Work Order · Asset Preview",
     "gear_linked_asset": "Linked Asset",
     "gear_priority": "Priority"
+  },
+  "views": {
+    "list": "List View",
+    "kanban": "Column View",
+    "calendar": "Calendar View"
+  },
+  "table": {
+    "id": "ID",
+    "status": "STATUS",
+    "title": "TITLE",
+    "priority": "PRIORITY",
+    "worker": "WORKER",
+    "location": "LOCATION NAME",
+    "asset": "ASSET NAME",
+    "description": "DESCRIPTION",
+    "due": "DUE DATE",
+    "search": "Search…",
+    "rows_per_page": "Rows per page",
+    "of": "of",
+    "clear": "Clear",
+    "filter": "Filter",
+    "prev": "Prev",
+    "next": "Next",
+    "today": "Today"
+  },
+  "sidebar": {
+    "imports": "Open Imports",
+    "help": "Help / Wizard",
+    "calendar": "Calendar",
+    "account": "Account",
+    "sign_out": "Sign Out",
+    "change_password": "Change Password"
   }
 }

@@ -7,10 +7,24 @@
   "brand": "Open-CMMS · Cockpit",
   "nav": {
     "cockpit": "Cockpit",
-    "assets": "Actifs & Carte",
+    "assets": "Équipements",
     "work": "PM & Interventions",
     "team": "Équipe & Audit",
-    "exports": "Rapports & Exports"
+    "exports": "Rapports & Exports",
+    "work_orders": "Ordres de travail",
+    "pm": "Maintenance préventive",
+    "analytics": "Analyses",
+    "requests": "Demandes",
+    "locations": "Emplacements",
+    "parts": "Pièces / Stock",
+    "meters": "Compteurs",
+    "people": "Personnes et équipes",
+    "vendors": "Fournisseurs et sous-traitants",
+    "categories": "Catégories",
+    "files": "Fichiers",
+    "unifi": "Découverte UniFi",
+    "messaging": "Messagerie d'équipe",
+    "settings": "Paramètres"
   },
   "top": {
     "theme": "Thème",
@@ -48,7 +62,10 @@
     "back": "Retour",
     "next": "Suivant",
     "finish": "Terminer",
-    "got_it": "Compris !"
+    "got_it": "Compris !",
+    "new_wo": "+ Ordre de travail",
+    "decline": "Refuser",
+    "submit_request": "Soumettre la demande"
   },
   "sections": {
     "assets_tree": "Bâtiment → Pièce → Équipement → Composants",
@@ -71,7 +88,15 @@
     "all": "Tous",
     "open": "Ouverts",
     "in_progress": "En Cours",
-    "done": "Terminés"
+    "done": "Terminés",
+    "priority": "Priorité",
+    "status": "Statut",
+    "none": "Aucune",
+    "low": "Basse",
+    "medium": "Moyenne",
+    "high": "Haute",
+    "critical": "Critique",
+    "on_hold": "En attente"
   },
   "status": {
     "operational": "Opérationnel",
@@ -87,7 +112,10 @@
     "high": "Haute",
     "critical": "Critique",
     "pm": "PM",
-    "reactive": "Correctif"
+    "reactive": "Correctif",
+    "on_hold": "En attente",
+    "pending": "En cours",
+    "declined": "Refusé"
   },
   "settings": {
     "general": "Général / Espace",
@@ -178,5 +206,37 @@
     "gear_wo_preview": "Ordre · Aperçu de l'Actif",
     "gear_linked_asset": "Actif Lié",
     "gear_priority": "Priorité"
+  },
+  "views": {
+    "list": "Vue liste",
+    "kanban": "Vue colonnes",
+    "calendar": "Vue calendrier"
+  },
+  "table": {
+    "id": "ID",
+    "status": "STATUT",
+    "title": "TITRE",
+    "priority": "PRIORITÉ",
+    "worker": "TECHNICIEN",
+    "location": "LIEU",
+    "asset": "ÉQUIPEMENT",
+    "description": "DESCRIPTION",
+    "due": "ÉCHÉANCE",
+    "search": "Rechercher…",
+    "rows_per_page": "Lignes par page",
+    "of": "sur",
+    "clear": "Effacer",
+    "filter": "Filtrer",
+    "prev": "Préc.",
+    "next": "Suiv.",
+    "today": "Aujourd'hui"
+  },
+  "sidebar": {
+    "imports": "Ouvrir les imports",
+    "help": "Aide / Assistant",
+    "calendar": "Calendrier",
+    "account": "Compte",
+    "sign_out": "Déconnexion",
+    "change_password": "Changer le mot de passe"
   }
 }
