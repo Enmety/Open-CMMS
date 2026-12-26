@@ -1807,7 +1807,22 @@ html[data-theme="glass"] .modal.pw-modal {
 .linkish { background: none; border: none; color: var(--cyan); font-weight: 700; padding: 0; text-align: left; }
 .row-alert { background: color-mix(in srgb, var(--red) 8%, var(--panel)); }
 .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }
-.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.row-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+  min-width: 168px;
+}
+.data-table td { vertical-align: middle; }
+.data-table tbody tr { min-height: 52px; }
+.data-table .row-actions .btn.small {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  min-height: 30px;
+}
 .data-table th.sortable { cursor: pointer; user-select: none; }
 .data-table th.sortable:hover { color: var(--accent); }
 .avatar-initials, .avatar-icon { text-transform: uppercase; }
