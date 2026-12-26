@@ -175,6 +175,15 @@ go build ./...
 
 ---
 
+## How It's Built & Tested
+
+- **Hybrid Local + Cloud AI Build Loop:** High-volume repetitive UI and browser QA loops run locally (LM Studio / Qwen) to keep cloud token burn low, while **Grok Build** and **Grok Bot** handle multi-file Go + JS architecture, root-cause triage, and structured bug-to-PR fixes.
+- **Adversarial Persona QA (Persona World):** Built alongside a separate private adversarial Playwright QA harness where 16 distinct AI worker personas test real browser workflows across 16 languages (1,300+ clicks and 1,000+ typed fields per full pass) with step-through debugging and structured bug handoffs — so AI coding agents stop grading their own homework.
+
+Read more in [docs/BUILD-AND-QA.md](docs/BUILD-AND-QA.md).
+
+---
+
 ## License
 
 Open-CMMS is released under the **MIT License**. See [LICENSE](LICENSE).
