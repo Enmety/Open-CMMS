@@ -7,6 +7,9 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf16"
+
+	"open-cmms/internal/db"
+	"open-cmms/internal/store"
 )
 
 func TestDecodeUTF8BOM(t *testing.T) {
@@ -190,5 +193,237 @@ func TestClassifySOPAndManual(t *testing.T) {
 	}
 	if ClassifyFile("floorplan.dxf", "") != EntityFloorplan {
 		t.Fatal("floorplan")
+	}
+}
+
+func mappingTarget(t *testing.T, headers []string, entity EntityType, source string) string {
+	t.Helper()
+	for _, m := range AutoMap(headers, entity) {
+		if strings.EqualFold(m.Source, source) {
+			return m.Target
+		}
+	}
+	t.Fatalf("no mapping for source %q in %+v", source, AutoMap(headers, entity))
+	return ""
+}
+
+func TestAutoMapNameColumnByEntity(t *testing.T) {
+	// Ambiguous "name" must resolve to the entity's real name field.
+	cases := []struct {
+		entity EntityType
+		want   string
+	}{
+		{EntityPeople, "display_name"},
+		{EntityPayroll, "display_name"},
+		{EntityVendors, "name"},
+		{EntityAssets, "name"},
+		{EntityParts, "name"},
+		{EntityLocations, "name"},
+		{EntityPM, "name"},
+		{EntityMeters, "name"},
+		{EntityCategories, "name"},
+	}
+	for _, tc := range cases {
+		got := mappingTarget(t, []string{"name", "notes"}, tc.entity, "name")
+		if got != tc.want {
+			t.Fatalf("%s: name mapped to %q, want %q", tc.entity, got, tc.want)
+		}
+	}
+	// Work orders use title/number, not a bare name field.
+	if got := mappingTarget(t, []string{"name", "number"}, EntityWorkOrders, "name"); got == "display_name" {
+		t.Fatalf("work_orders: bare name must not map to display_name, got %q", got)
+	}
+}
+
+func TestApplyMappingNameColumnVendorsPartsLocations(t *testing.T) {
+	for _, entity := range []EntityType{EntityVendors, EntityParts, EntityLocations} {
+		headers := []string{"name", "email"}
+		row := map[string]string{"name": "Acme", "email": "a@x.com"}
+		vals := ApplyMapping(row, AutoMap(headers, entity))
+		if vals["name"] != "Acme" {
+			t.Fatalf("%s: expected vals[name]=Acme, got %+v", entity, vals)
+		}
+		if vals["display_name"] != "" {
+			t.Fatalf("%s: name must not land in display_name: %+v", entity, vals)
+		}
+	}
+}
+
+func TestApplyMappingNameColumnPeople(t *testing.T) {
+	headers := []string{"name", "email", "username"}
+	row := map[string]string{"name": "Ada Lovelace", "email": "ada@x.com", "username": "ada"}
+	vals := ApplyMapping(row, AutoMap(headers, EntityPeople))
+	if vals["display_name"] != "Ada Lovelace" {
+		t.Fatalf("people: expected display_name, got %+v", vals)
+	}
+}
+
+func testStore(t *testing.T) *store.Store {
+	t.Helper()
+	sqlDB, err := db.Open(filepath.Join(t.TempDir(), "cmms.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = sqlDB.Close() })
+	return store.New(sqlDB)
+}
+
+func TestImportNameColumnCommitVendorsPartsLocations(t *testing.T) {
+	st := testStore(t)
+
+	vendors := ParsedTable{
+		Headers: []string{"name", "email"},
+		Rows:    []map[string]string{{"name": "Northline Supply", "email": "parts@example.test"}},
+	}
+	prev, err := BuildPreview(st, vendors, EntityVendors)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prev.CreateCount != 1 || prev.WarnCount != 0 {
+		t.Fatalf("vendor preview: %+v", prev)
+	}
+	if prev.Rows[0].Values["name"] != "Northline Supply" {
+		t.Fatalf("vendor mapped values: %+v", prev.Rows[0].Values)
+	}
+	res, err := Commit(st, vendors, EntityVendors, "Technician", true)
+	if err != nil || res.Created != 1 {
+		t.Fatalf("vendor commit: %+v err=%v", res, err)
+	}
+	list, _ := st.ListVendors()
+	found := false
+	for _, v := range list {
+		if v.Name == "Northline Supply" {
+			found = true
+		}
+		if strings.TrimSpace(v.Name) == "" {
+			t.Fatalf("vendor created with blank name: %+v", v)
+		}
+	}
+	if !found {
+		t.Fatalf("vendor not found: %+v", list)
+	}
+
+	parts := ParsedTable{
+		Headers: []string{"name", "sku"},
+		Rows:    []map[string]string{{"name": "Belt A42", "sku": "BLT-A42"}},
+	}
+	pres, err := Commit(st, parts, EntityParts, "Technician", true)
+	if err != nil || pres.Created != 1 {
+		t.Fatalf("part commit: %+v err=%v", pres, err)
+	}
+	plist, _ := st.ListParts()
+	found = false
+	for _, p := range plist {
+		if p.Name == "Belt A42" && p.SKU == "BLT-A42" {
+			found = true
+		}
+		if p.SKU == "BLT-A42" && strings.TrimSpace(p.Name) == "" {
+			t.Fatalf("part created with blank name: %+v", p)
+		}
+	}
+	if !found {
+		t.Fatalf("part not found: %+v", plist)
+	}
+
+	locs := ParsedTable{
+		Headers: []string{"name", "kind"},
+		Rows:    []map[string]string{{"name": "Main Plant", "kind": "building"}},
+	}
+	lprev, err := BuildPreview(st, locs, EntityLocations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lprev.CreateCount != 1 || lprev.WarnCount != 0 {
+		t.Fatalf("location preview should create, not warn missing name: %+v", lprev)
+	}
+	lres, err := Commit(st, locs, EntityLocations, "Technician", true)
+	if err != nil || lres.Created != 1 {
+		t.Fatalf("location commit: %+v err=%v", lres, err)
+	}
+	llist, _ := st.ListLocations()
+	found = false
+	for _, l := range llist {
+		if l.Name == "Main Plant" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("location not found: %+v", llist)
+	}
+}
+
+func TestImportRejectsMissingVendorAndLocationName(t *testing.T) {
+	st := testStore(t)
+
+	vendors := ParsedTable{
+		Headers: []string{"email", "contact_name"},
+		Rows:    []map[string]string{{"email": "orphan@example.test", "contact_name": "Pat"}},
+	}
+	prev, err := BuildPreview(st, vendors, EntityVendors)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prev.WarnCount != 1 || prev.CreateCount != 0 {
+		t.Fatalf("vendor without name should warn, not create: %+v", prev)
+	}
+	if !strings.Contains(prev.Rows[0].Message, "missing vendor name") {
+		t.Fatalf("expected missing vendor name message: %+v", prev.Rows[0])
+	}
+	res, err := Commit(st, vendors, EntityVendors, "Technician", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Created != 0 {
+		t.Fatalf("must not create blank-named vendor: %+v", res)
+	}
+	vlist, err := st.ListVendors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range vlist {
+		if strings.TrimSpace(v.Name) == "" {
+			t.Fatalf("blank vendor name persisted: %+v", v)
+		}
+	}
+
+	locs := ParsedTable{
+		Headers: []string{"kind", "notes"},
+		Rows:    []map[string]string{{"kind": "building", "notes": "no name"}},
+	}
+	lprev, err := BuildPreview(st, locs, EntityLocations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lprev.WarnCount != 1 || lprev.CreateCount != 0 {
+		t.Fatalf("location without name should warn: %+v", lprev)
+	}
+	if !strings.Contains(lprev.Rows[0].Message, "missing location name") {
+		t.Fatalf("expected missing location name: %+v", lprev.Rows[0])
+	}
+}
+
+func TestImportPeopleNameStillMapsToDisplayName(t *testing.T) {
+	st := testStore(t)
+	table := ParsedTable{
+		Headers: []string{"username", "email", "name"},
+		Rows:    []map[string]string{{"username": "ada", "email": "ada@example.test", "name": "Ada Lovelace"}},
+	}
+	prev, err := BuildPreview(st, table, EntityPeople)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prev.Rows[0].Values["display_name"] != "Ada Lovelace" {
+		t.Fatalf("people values: %+v", prev.Rows[0].Values)
+	}
+	res, err := Commit(st, table, EntityPeople, "Technician", true)
+	if err != nil || res.Created != 1 {
+		t.Fatalf("people commit: %+v err=%v", res, err)
+	}
+	u, err := st.UserByUsername("ada")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.DisplayName != "Ada Lovelace" {
+		t.Fatalf("display name not set: %+v", u)
 	}
 }

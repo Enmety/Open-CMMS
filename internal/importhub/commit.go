@@ -52,7 +52,7 @@ func classifyRow(st *store.Store, entity EntityType, vals map[string]string) (ac
 		}
 		return "create", key, ""
 	case EntityVendors:
-		key = firstNonEmpty(vals["name"], vals["email"])
+		key = strings.TrimSpace(vals["name"])
 		if key == "" {
 			return "warn", "", "missing vendor name"
 		}
@@ -266,6 +266,9 @@ func createEntity(st *store.Store, entity EntityType, vals map[string]string, de
 			firstNonEmpty(vals["external_source"], "import"), vals["external_id"],
 			vals["department"], vals["job_title"], vals["employee_id"], vals["phone"], vals["manager"], status)
 	case EntityVendors:
+		if strings.TrimSpace(vals["name"]) == "" {
+			return fmt.Errorf("missing vendor name")
+		}
 		_, err := st.CreateVendor(models.Vendor{
 			Name: vals["name"], ContactName: vals["contact_name"], Phone: vals["phone"],
 			Email: vals["email"], Specialties: vals["specialties"], Notes: vals["notes"],
@@ -287,6 +290,9 @@ func createEntity(st *store.Store, entity EntityType, vals map[string]string, de
 		_, err := st.CreateAsset(a)
 		return err
 	case EntityParts:
+		if strings.TrimSpace(vals["name"]) == "" && strings.TrimSpace(vals["sku"]) == "" {
+			return fmt.Errorf("missing part sku/name")
+		}
 		qty, _ := strconv.ParseFloat(vals["qty_on_hand"], 64)
 		cost, _ := strconv.ParseFloat(vals["unit_cost"], 64)
 		reorder, _ := strconv.ParseFloat(vals["reorder_level"], 64)
@@ -300,6 +306,9 @@ func createEntity(st *store.Store, entity EntityType, vals map[string]string, de
 		_, err := st.CreatePart(p)
 		return err
 	case EntityLocations:
+		if strings.TrimSpace(vals["name"]) == "" {
+			return fmt.Errorf("missing location name")
+		}
 		_, err := st.CreateLocation(models.Location{
 			Name: vals["name"], Kind: firstNonEmpty(vals["kind"], "building"), Notes: vals["notes"], Color: vals["color"],
 		})
