@@ -2,6 +2,13 @@
 
 All notable changes to Open-CMMS are documented in this file.
 
+## [1.4.1] — 2026-12-27
+
+### Fixed
+
+- **Universal Import Center column mapping** — a bare `name` CSV/JSON column is no longer always mapped to `display_name`. People/payroll still map `name` → `display_name`; vendors, parts, locations, assets, PM, meters, and categories map `name` → `name`. This stopped vendors/parts being created with blank names and locations being rejected as “missing location name” when the file used a `name` column.
+- **Vendor import validation** — rows without a vendor name are warned and skipped instead of creating a blank-named vendor when only email/contact fields are present.
+
 ## [1.4.0] — 2026-03-27
 
 ### Added

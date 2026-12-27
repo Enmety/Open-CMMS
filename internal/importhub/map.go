@@ -171,6 +171,8 @@ func DetectEntity(headers []string, hint EntityType) EntityType {
 }
 
 // MapHeader returns the canonical field for a source header (case/space insensitive).
+// Prefer MapHeaderForEntity when the target entity is known: a bare "name" column is
+// ambiguous (people/payroll → display_name; most CMMS entities → name).
 func MapHeader(header string) string {
 	key := normalizeKey(header)
 	if v, ok := synonymMap[key]; ok {
@@ -190,6 +192,30 @@ func MapHeader(header string) string {
 	return ""
 }
 
+// MapHeaderForEntity maps a source header with entity-aware disambiguation for "name".
+func MapHeaderForEntity(header string, entity EntityType) string {
+	if normalizeKey(header) == "name" {
+		hasName, hasDisplay := false, false
+		for _, c := range canonicalFields[entity] {
+			switch c {
+			case "name":
+				hasName = true
+			case "display_name":
+				hasDisplay = true
+			}
+		}
+		if hasDisplay && !hasName {
+			return "display_name"
+		}
+		if hasName {
+			return "name"
+		}
+		// Entity has neither (e.g. work_orders): do not force people-oriented display_name.
+		return ""
+	}
+	return MapHeader(header)
+}
+
 func normalizeKey(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	s = strings.ReplaceAll(s, "_", " ")
@@ -202,7 +228,7 @@ func AutoMap(headers []string, entity EntityType) []ColumnMapping {
 	out := make([]ColumnMapping, 0, len(headers))
 	used := map[string]bool{}
 	for _, h := range headers {
-		target := MapHeader(h)
+		target := MapHeaderForEntity(h, entity)
 		conf := 0.0
 		syn := ""
 		if target != "" {

@@ -26,7 +26,7 @@ import (
 
 // AppVersion is the user-facing release label printed at startup.
 // Override at link time with: -ldflags "-X open-cmms/internal/httpapi.AppVersion=1.4.1"
-var AppVersion = "1.4.0"
+var AppVersion = "1.4.1"
 
 const cookieName = "cmms_session"
 

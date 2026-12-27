@@ -41,6 +41,22 @@ func TestUniversalImportCSVPreviewAndCommit(t *testing.T) {
 	if rec2.Code != 200 {
 		t.Fatalf("commit: %d %s", rec2.Code, rec2.Body.String())
 	}
+	vendors, err := srv.Store.ListVendors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, v := range vendors {
+		if v.Name == "Interop Vendor" {
+			found = true
+		}
+		if strings.TrimSpace(v.Name) == "" {
+			t.Fatalf("import created vendor with blank name: %+v", v)
+		}
+	}
+	if !found {
+		t.Fatalf("imported vendor name missing after commit: %+v", vendors)
+	}
 	// idempotent
 	rec3 := postMultipart(t, srv, sess, "/api/import/commit", "vendors.csv", csv, map[string]string{"entity": "vendors"})
 	if rec3.Code != 200 {
