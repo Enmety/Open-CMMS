@@ -102,7 +102,7 @@ const state = {
   chart: null, burnChartObj: null, campusMap: null,
   campusCam: { yaw: 0.7, zoom: 1, rotate: true, building: null, floor: "Roof" },
   appVersion: "", importPreview: null, importEntity: "people", directoryPreview: null,
-  directorySource: "ldap", industrialScan: null, directorySettings: null,
+  directorySource: "ldap", directorySettings: null,
 };
 
 const NAV_ITEMS = [
@@ -120,7 +120,6 @@ const NAV_ITEMS = [
   { id: "files", labelKey: "nav.files", fallback: "Files", tip: "tips.nav_exports" },
   { id: "import", labelKey: "nav.import", fallback: "Import Center", tip: "tips.nav_import" },
   { id: "unifi", labelKey: "nav.unifi", fallback: "UniFi Discovery", tip: "tips.nav_assets" },
-  { id: "industrial", labelKey: "nav.industrial", fallback: "Industrial Discovery", tip: "tips.nav_industrial" },
   { id: "messaging", labelKey: "nav.messaging", fallback: "Team Messaging", tip: "tips.nav_team" },
   { id: "settings", labelKey: "nav.settings", fallback: "Settings", tip: "tips.nav_exports" },
 ];
@@ -358,7 +357,6 @@ function canSeeNav(id) {
   if (id === "messaging") return canFeat("manage_integrations") || state.user.role === "Admin";
   if (id === "unifi") return canFeat("manage_integrations") || state.user.role === "Admin" || state.user.permissions.manage_work_orders;
   if (id === "import") return canFeat("manage_integrations") || canFeat("manage_settings_backups") || canMod("users_permissions", "add") || state.user.role === "Admin";
-  if (id === "industrial") return canFeat("manage_integrations") || state.user.role === "Admin";
   if (id === "settings") return true;
   if (id === "requests") return true;
   return true;
@@ -386,7 +384,6 @@ function navIcon(id) {
     files: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
     import: '<path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 19h16"/>',
     unifi: '<circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 1 14 0M3 19a14 14 0 0 1 18 0"/>',
-    industrial: '<rect x="3" y="10" width="18" height="10" rx="1"/><path d="M7 10V6h4v4M13 10V4h4v6M8 14h2M14 14h2"/>',
     messaging: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   };
@@ -524,7 +521,6 @@ function viewBody() {
   if (state.view === "categories") return categoriesPanelView();
   if (state.view === "files") return filesPanelView();
   if (state.view === "import") return importCenterView();
-  if (state.view === "industrial") return industrialDiscoveryView();
   if (state.view === "unifi") return `<div id="unifiPanel">${panel(t("nav.unifi", "UniFi Discovery"), unifiPanel())}</div>`;
   if (state.view === "messaging") return `<div id="teamMessagingPanel">${panel(t("nav.messaging", "Team Messaging"), teamMessagingPanel())}</div>`;
   return cockpitView();
@@ -1487,7 +1483,6 @@ function bindShell() {
   document.querySelectorAll("[data-view-jump]").forEach((b) => b.onclick = () => { state.view = b.dataset.viewJump; state.flash = ""; render(); });
   bindImportCenter();
   bindDirectorySync();
-  bindIndustrialDiscovery();
   document.querySelectorAll("[data-user-teams]").forEach((inp) => inp.onchange = () => saveUserHandle(Number(inp.dataset.userTeams), "teams_email", inp.value));
   document.querySelectorAll("[data-user-slack]").forEach((inp) => inp.onchange = () => saveUserHandle(Number(inp.dataset.userSlack), "slack_handle", inp.value));
   const msgForm = document.getElementById("teamMessagingForm");
@@ -3355,61 +3350,18 @@ function bindDirectorySync() {
   };
 }
 
-function bindIndustrialDiscovery() {
-  const demoBtn = document.getElementById("industrialDemoBtn");
-  if (demoBtn) demoBtn.onclick = async () => {
-    try {
-      state.industrialScan = await api("/api/industrial/demo-scan", { method: "POST", body: "{}" });
-      state.flash = "Demo Plant Scan ready (" + ((state.industrialScan.devices || []).length) + " devices).";
-      state.error = "";
-      render();
-    } catch (err) { state.error = err.message; render(); }
-  };
-  const importBtn = document.getElementById("industrialImportBtn");
-  if (importBtn) importBtn.onclick = async () => {
-    try {
-      const res = await api("/api/industrial/import", { method: "POST", body: JSON.stringify({ demo: true, devices: (state.industrialScan && state.industrialScan.devices) || [] }) });
-      state.flash = "Imported industrial assets: +" + (res.created || 0) + " new, ~" + (res.updated || 0) + " updated, meters " + (res.meters_created || 0);
-      state.error = "";
-      await refresh();
-      render();
-    } catch (err) { state.error = err.message; render(); }
-  };
-  const tagsBtn = document.getElementById("industrialTagsDemoBtn");
-  if (tagsBtn) tagsBtn.onclick = async () => {
-    try {
-      const res = await api("/api/industrial/tags", { method: "POST", body: JSON.stringify({ demo: true }) });
-      state.flash = "PLC tags imported: " + (res.tags || 0) + " tags / " + (res.meters_created || 0) + " meters.";
-      state.error = "";
-      await refresh();
-      render();
-    } catch (err) { state.error = err.message; render(); }
-  };
-  const probeForm = document.getElementById("industrialProbeForm");
-  if (probeForm) probeForm.onsubmit = async (e) => {
-    e.preventDefault();
-    const fd = new FormData(probeForm);
-    try {
-      state.industrialScan = await api("/api/industrial/probe", { method: "POST", body: JSON.stringify({ host: fd.get("host"), protocol: fd.get("protocol") }) });
-      state.flash = "Probe complete.";
-      state.error = "";
-      render();
-    } catch (err) { state.error = err.message; render(); }
-  };
-}
-
 function importCenterView() {
   const entities = ["people","payroll","vendors","assets","parts","locations","work_orders","pm","meters","categories"];
   const prev = state.importPreview;
   const preview = prev && prev.preview ? prev.preview : null;
   return `${panel(t("nav.import", "Import Center"), `<div class="stack import-center" data-testid="import-center">
-    <p class="muted">${esc(t("sections.import_blurb", "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit."))}</p>
+    <p class="muted">${esc(t("sections.import_blurb", "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit."))}</p>
     <div class="toolbar">
       <label>${esc(t("filters.entity", "Entity"))}
         <select id="importEntitySelect">${entities.map((e) => `<option value="${e}" ${state.importEntity===e?"selected":""}>${esc(e)}</option>`).join("")}</select>
       </label>
       <label class="btn primary import-drop-label">${esc(t("actions.choose_files", "Choose / Drop Files"))}
-        <input id="importFileInput" type="file" multiple accept=".csv,.tsv,.txt,.json,.yaml,.yml,.xml,.xlsx,.vcf,.vcard,.ldif,.pdf,.docx,.doc,.md,.rtf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.dxf,.dwg,.glb,.gltf,.obj,.stl,.l5x,.eds" hidden>
+        <input id="importFileInput" type="file" multiple accept=".csv,.tsv,.txt,.json,.yaml,.yml,.xml,.xlsx,.vcf,.vcard,.ldif,.pdf,.docx,.doc,.md,.rtf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.dxf,.dwg,.glb,.gltf,.obj,.stl" hidden>
       </label>
       <button class="btn" type="button" id="importBulkPreviewBtn">${esc(t("actions.dry_run", "Dry-Run Preview"))}</button>
       <button class="btn primary" type="button" id="importBulkCommitBtn">${esc(t("actions.commit_import", "Commit Import"))}</button>
@@ -3467,30 +3419,6 @@ function directorySyncPanel() {
         .map((d)=>`<tr><td>${esc(d.action||d._k)}</td><td>${esc((d.person&& (d.person.display_name||d.person.username||d.person.email))||"")}</td><td>${esc(d.matched||"")}</td><td>${esc(d.message||"")}</td></tr>`).join("")}</tbody></table>
     </div>` : `<p class="muted">Run Demo Pull then Dry-Run Diff to preview hires, updates, and safe deactivations.</p>`}
   </div>`;
-}
-
-function industrialDiscoveryView() {
-  const scan = state.industrialScan;
-  return `${panel(t("nav.industrial", "Industrial & Legacy Discovery"), `<div class="stack" data-testid="industrial-discovery">
-    <p class="muted">${esc(t("sections.industrial_blurb", "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."))}</p>
-    <div class="toolbar">
-      <button class="btn primary" type="button" id="industrialDemoBtn">${esc(t("actions.demo_plant", "Demo Plant Scan"))}</button>
-      ${scan && scan.devices && scan.devices.length ? `<button class="btn primary" type="button" id="industrialImportBtn">${esc(t("actions.import_plant", "Import Discovered Assets"))} (${scan.devices.length})</button>` : ""}
-      <button class="btn" type="button" id="industrialTagsDemoBtn">${esc(t("actions.demo_tags", "Import Demo PLC Tags"))}</button>
-    </div>
-    <form id="industrialProbeForm" class="toolbar">
-      <input name="host" placeholder="10.20.1.10" required>
-      <select name="protocol">
-        <option value="modbus_tcp">Modbus TCP</option>
-        <option value="opcua">OPC-UA</option>
-        <option value="snmp">SNMP</option>
-        <option value="bacnet">BACnet/IP</option>
-      </select>
-      <button class="btn" type="submit">${esc(t("actions.probe", "Probe"))}</button>
-    </form>
-    ${scan ? `<table class="data-table"><thead><tr><th>Name</th><th>Protocol</th><th>IP</th><th>Class</th><th>Online</th></tr></thead>
-      <tbody>${(scan.devices||[]).map((d)=>`<tr><td>${esc(d.name)}</td><td>${esc(d.protocol)}</td><td>${esc(d.ip||"")}</td><td>${esc(d.equipment_class||d.kind||"")}</td><td>${d.online?"✓":"—"}</td></tr>`).join("")}</tbody></table>` : ""}
-  </div>`)}`;
 }
 
 function unifiPanel() {

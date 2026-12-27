@@ -21,9 +21,8 @@ const (
 	EntityManual     EntityType = "manuals"
 	EntityPicture    EntityType = "pictures"
 	EntityFloorplan  EntityType = "floorplans"
-	EntityPLC        EntityType = "plc"
 	EntityUnknown    EntityType = "unknown"
-)
+}
 
 // ParsedTable is a normalized tabular import (headers + rows of string cells).
 type ParsedTable struct {

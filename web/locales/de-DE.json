@@ -25,8 +25,7 @@
     "unifi": "UniFi-Erkennung",
     "messaging": "Team-Chat",
     "settings": "Einstellungen",
-    "import": "Import-Center",
-    "industrial": "Industrie-Entdeckung"
+    "import": "Import-Center"
   },
   "top": {
     "theme": "Design",
@@ -75,11 +74,7 @@
     "demo_directory": "Demo / Offline",
     "sync_preview": "Diff-Vorschau",
     "sync_commit": "Als Master syncen",
-    "upload_hr": "HR/LDIF hochladen",
-    "demo_plant": "Demo-Anlagen-Scan",
-    "import_plant": "Assets importieren",
-    "demo_tags": "Demo-PLC-Tags",
-    "probe": "Prüfen"
+    "upload_hr": "HR/LDIF hochladen"
   },
   "sections": {
     "assets_tree": "Gebäude → Raum → Gerät → Komponenten",
@@ -97,11 +92,10 @@
     "failing": "Störungen",
     "burn": "Verbrauch",
     "life": "Lebensdauer",
-    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
     "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
     "directory_sync": "Verzeichnis-/HR-Sync",
-    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
-    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Alle",
@@ -226,8 +220,7 @@
     "gear_wo_preview": "Auftrag · Anlagen-Vorschau",
     "gear_linked_asset": "Verknüpfte Anlage",
     "gear_priority": "Priorität",
-    "nav_import": "Universeller Import und Verzeichnis-Sync.",
-    "nav_industrial": "Industrie- und Legacy-Erkennung."
+    "nav_import": "Universeller Import und Verzeichnis-Sync."
   },
   "views": {
     "list": "Listenansicht",

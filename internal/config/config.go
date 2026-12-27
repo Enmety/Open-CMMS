@@ -18,7 +18,7 @@ type FileConfig struct {
 
 // ImportsLayout describes the Imports folder and organized subfolders used by
 // the Universal Import Center (People, Vendors, Payroll, Assets, Parts,
-// Locations, SOPs, Manuals, Pictures, Floorplans, PLC).
+// Locations, SOPs, Manuals, Pictures, Floorplans).
 type ImportsLayout struct {
 	DataDir    string `json:"data_dir"`
 	ImportsDir string `json:"imports_dir"`
@@ -32,7 +32,6 @@ type ImportsLayout struct {
 	Pictures   string `json:"pictures"`
 	Floorplans string `json:"floorplans"`
 	Manuals    string `json:"manuals"`
-	PLC        string `json:"plc"`
 }
 
 // LoadNearExecutable looks for config.json beside the running binary, then CWD.
@@ -94,7 +93,7 @@ func ResolveImportsDir(flagVal string, flagSet bool, dataDir string, fileCfg Fil
 // ImportSubfolders lists the organized Imports subfolder names.
 var ImportSubfolders = []string{
 	"People", "Vendors", "Payroll", "Assets", "Parts", "Locations",
-	"SOPs", "Manuals", "Pictures", "Floorplans", "PLC",
+	"SOPs", "Manuals", "Pictures", "Floorplans",
 }
 
 // EnsureImportsLayout creates the Imports folder and its organized subfolders
@@ -127,12 +126,11 @@ func EnsureImportsLayout(dataDir, importsDir string) (ImportsLayout, error) {
 		Pictures:   filepath.Join(absImports, "Pictures"),
 		Floorplans: filepath.Join(absImports, "Floorplans"),
 		Manuals:    filepath.Join(absImports, "Manuals"),
-		PLC:        filepath.Join(absImports, "PLC"),
 	}
 	dirs := []string{absData, layout.ImportsDir}
 	dirs = append(dirs,
 		layout.People, layout.Vendors, layout.Payroll, layout.Assets, layout.Parts, layout.Locations,
-		layout.SOPs, layout.Manuals, layout.Pictures, layout.Floorplans, layout.PLC,
+		layout.SOPs, layout.Manuals, layout.Pictures, layout.Floorplans,
 	)
 	for _, dir := range dirs {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -155,6 +153,5 @@ func (l ImportsLayout) SubfolderMap() map[string]string {
 		"manuals":    l.Manuals,
 		"pictures":   l.Pictures,
 		"floorplans": l.Floorplans,
-		"plc":        l.PLC,
 	}
 }

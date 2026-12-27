@@ -181,14 +181,14 @@ func TestStarterTemplates(t *testing.T) {
 	}
 }
 
-func TestClassifyPLCAndSOP(t *testing.T) {
-	if ClassifyFile("line.l5x", "") != EntityPLC {
-		t.Fatal("l5x")
-	}
+func TestClassifySOPAndManual(t *testing.T) {
 	if ClassifyFile("sop-lockout.pdf", "") != EntitySOP {
 		t.Fatal("sop")
 	}
 	if ClassifyFile("manual.docx", "") != EntityManual {
 		t.Fatal("manual")
+	}
+	if ClassifyFile("floorplan.dxf", "") != EntityFloorplan {
+		t.Fatal("floorplan")
 	}
 }

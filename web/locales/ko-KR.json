@@ -25,8 +25,7 @@
     "unifi": "UniFi 검색",
     "messaging": "팀 메시징",
     "settings": "설정",
-    "import": "가져오기 센터",
-    "industrial": "산업 디스커버리"
+    "import": "가져오기 센터"
   },
   "top": {
     "theme": "테마",
@@ -75,11 +74,7 @@
     "demo_directory": "데모 / 오프라인",
     "sync_preview": "차이 미리보기",
     "sync_commit": "마스터 동기화",
-    "upload_hr": "HR/LDIF 업로드",
-    "demo_plant": "데모 플랜트 스캔",
-    "import_plant": "자산 가져오기",
-    "demo_tags": "데모 PLC 태그",
-    "probe": "프로브"
+    "upload_hr": "HR/LDIF 업로드"
   },
   "sections": {
     "assets_tree": "건물 → 공간 → 설비 → 구성품",
@@ -97,11 +92,10 @@
     "failing": "고장",
     "burn": "소모율",
     "life": "수명 비교",
-    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
     "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
     "directory_sync": "디렉터리/HR 동기화",
-    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
-    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "전체",
@@ -226,8 +220,7 @@
     "gear_wo_preview": "작업지시 · 설비 미리보기",
     "gear_linked_asset": "연결된 설비",
     "gear_priority": "우선순위",
-    "nav_import": "유니버설 가져오기 및 디렉터리 동기화.",
-    "nav_industrial": "산업 및 레거시 디스커버리."
+    "nav_import": "유니버설 가져오기 및 디렉터리 동기화."
   },
   "views": {
     "list": "목록 보기",

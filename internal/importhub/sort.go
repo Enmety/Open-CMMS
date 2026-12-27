@@ -15,7 +15,7 @@ func ClassifyFile(filename string, hint EntityType) EntityType {
 	if hint != "" && hint != EntityUnknown {
 		switch hint {
 		case EntityPeople, EntityPayroll, EntityVendors, EntityAssets, EntityParts, EntityLocations,
-			EntitySOP, EntityManual, EntityPicture, EntityFloorplan, EntityPLC:
+			EntitySOP, EntityManual, EntityPicture, EntityFloorplan:
 			return hint
 		case EntityWorkOrders, EntityPM, EntityMeters, EntityCategories:
 			return EntityAssets // structured data alongside assets by default for storage
@@ -41,8 +41,6 @@ func ClassifyFile(filename string, hint EntityType) EntityType {
 		return EntityPicture
 	case ".svg", ".dxf", ".dwg", ".glb", ".gltf", ".obj", ".stl":
 		return EntityFloorplan
-	case ".l5x", ".eds":
-		return EntityPLC
 	case ".vcf", ".vcard", ".ldif":
 		return EntityPeople
 	}
@@ -60,9 +58,6 @@ func ClassifyFile(filename string, hint EntityType) EntityType {
 	}
 	if strings.Contains(base, "people") || strings.Contains(base, "user") || strings.Contains(base, "employee") || strings.Contains(base, "directory") {
 		return EntityPeople
-	}
-	if strings.Contains(base, "plc") || strings.Contains(base, "tag") || strings.Contains(base, "modbus") {
-		return EntityPLC
 	}
 	if strings.Contains(base, "asset") || strings.Contains(base, "equipment") {
 		return EntityAssets
@@ -99,8 +94,6 @@ func CategoryFolder(cat EntityType) string {
 		return "Pictures"
 	case EntityFloorplan:
 		return "Floorplans"
-	case EntityPLC:
-		return "PLC"
 	default:
 		return "Assets"
 	}
@@ -109,7 +102,7 @@ func CategoryFolder(cat EntityType) string {
 // IsBinaryAttachment returns true for unstructured files that belong in the Files library.
 func IsBinaryAttachment(cat EntityType) bool {
 	switch cat {
-	case EntitySOP, EntityManual, EntityPicture, EntityFloorplan, EntityPLC:
+	case EntitySOP, EntityManual, EntityPicture, EntityFloorplan:
 		return true
 	default:
 		return false

@@ -246,8 +246,6 @@ func (s *Server) registerImportFile(cu ctxUser, sort importhub.SortResult, raw [
 		kind = "photo"
 	case importhub.EntityFloorplan:
 		kind = "document"
-	case importhub.EntityPLC:
-		kind = "other"
 	}
 	ext := filepath.Ext(original)
 	name := randomFileName() + ext

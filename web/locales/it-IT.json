@@ -25,8 +25,7 @@
     "unifi": "Rilevamento UniFi",
     "messaging": "Messaggistica team",
     "settings": "Impostazioni",
-    "import": "Centro Import",
-    "industrial": "Discovery Industriale"
+    "import": "Centro Import"
   },
   "top": {
     "theme": "Tema",
@@ -75,11 +74,7 @@
     "demo_directory": "Demo / Offline",
     "sync_preview": "Diff di prova",
     "sync_commit": "Sync Master",
-    "upload_hr": "Carica HR/LDIF",
-    "demo_plant": "Scan Impianto Demo",
-    "import_plant": "Importa asset",
-    "demo_tags": "Tag PLC demo",
-    "probe": "Sonda"
+    "upload_hr": "Carica HR/LDIF"
   },
   "sections": {
     "assets_tree": "Edificio → Stanza → Attrezzatura → Componenti",
@@ -97,11 +92,10 @@
     "failing": "Guasti",
     "burn": "Consumo",
     "life": "Durata",
-    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
     "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
     "directory_sync": "Sync Directory / HR",
-    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
-    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Tutti",
@@ -226,8 +220,7 @@
     "gear_wo_preview": "Ordine · Anteprima Bene",
     "gear_linked_asset": "Bene Collegato",
     "gear_priority": "Priorità",
-    "nav_import": "Import universale e sync directory.",
-    "nav_industrial": "Discovery industriale e legacy."
+    "nav_import": "Import universale e sync directory."
   },
   "views": {
     "list": "Vista elenco",

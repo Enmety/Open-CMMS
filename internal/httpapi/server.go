@@ -229,12 +229,6 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("PUT /scim/v2/Users/{id}", s.scimAuth(s.scimReplaceUser))
 	s.mux.HandleFunc("DELETE /scim/v2/Users/{id}", s.scimAuth(s.scimDeleteUser))
 
-	// Industrial & Legacy Discovery
-	s.mux.HandleFunc("POST /api/industrial/demo-scan", s.auth(s.industrialDemoScan))
-	s.mux.HandleFunc("POST /api/industrial/probe", s.auth(s.industrialProbe))
-	s.mux.HandleFunc("POST /api/industrial/import", s.auth(s.industrialImport))
-	s.mux.HandleFunc("POST /api/industrial/tags", s.auth(s.industrialImportTags))
-
 	s.mux.HandleFunc("GET /api/v1/openapi.yaml", s.openAPI)
 	s.mux.HandleFunc("GET /api/v1/locations", s.tokenAuth(s.listLocations))
 	s.mux.HandleFunc("GET /api/v1/assets", s.tokenAuth(s.listAssets))

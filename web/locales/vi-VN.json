@@ -25,8 +25,7 @@
     "unifi": "Khám phá UniFi",
     "messaging": "Nhắn tin nhóm",
     "settings": "Cài đặt",
-    "import": "Trung tâm nhập",
-    "industrial": "Khám phá công nghiệp"
+    "import": "Trung tâm nhập"
   },
   "top": {
     "theme": "Giao Diện",
@@ -75,11 +74,7 @@
     "demo_directory": "Demo / Ngoại tuyến",
     "sync_preview": "Diff xem trước",
     "sync_commit": "Đồng bộ Master",
-    "upload_hr": "Tải HR/LDIF",
-    "demo_plant": "Quét nhà máy demo",
-    "import_plant": "Nhập tài sản",
-    "demo_tags": "Thẻ PLC demo",
-    "probe": "Dò"
+    "upload_hr": "Tải HR/LDIF"
   },
   "sections": {
     "assets_tree": "Tòa Nhà → Phòng → Thiết Bị → Linh Kiện",
@@ -97,11 +92,10 @@
     "failing": "Sự Cố",
     "burn": "Tiêu Hao",
     "life": "Tuổi Thọ",
-    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
     "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
     "directory_sync": "Đồng bộ thư mục / HR",
-    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
-    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Tất Cả",
@@ -226,8 +220,7 @@
     "gear_wo_preview": "Phiếu Việc · Xem Nhanh Tài Sản",
     "gear_linked_asset": "Tài sản liên kết",
     "gear_priority": "Ưu tiên",
-    "nav_import": "Nhập phổ quát và đồng bộ thư mục.",
-    "nav_industrial": "Khám phá công nghiệp và legacy."
+    "nav_import": "Nhập phổ quát và đồng bộ thư mục."
   },
   "views": {
     "list": "Xem danh sách",

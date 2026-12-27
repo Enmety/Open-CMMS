@@ -103,37 +103,6 @@ func TestSCIMUsersBearerAndLastAdminProtect(t *testing.T) {
 	}
 }
 
-func TestIndustrialDemoScanAndImport(t *testing.T) {
-	srv, sess := newReleaseTestServer(t)
-	rec := doAuthedJSON(t, srv, sess, http.MethodPost, "/api/industrial/demo-scan", nil)
-	if rec.Code != 200 {
-		t.Fatalf("demo-scan: %d %s", rec.Code, rec.Body.String())
-	}
-	var scan map[string]any
-	_ = json.Unmarshal(rec.Body.Bytes(), &scan)
-	devs, _ := scan["devices"].([]any)
-	if len(devs) < 4 {
-		t.Fatalf("devices: %+v", scan)
-	}
-	rec2 := doAuthedJSON(t, srv, sess, http.MethodPost, "/api/industrial/import", map[string]any{"demo": true})
-	if rec2.Code != 200 {
-		t.Fatalf("import: %d %s", rec2.Code, rec2.Body.String())
-	}
-	rec3 := doAuthedJSON(t, srv, sess, http.MethodPost, "/api/industrial/import", map[string]any{"demo": true})
-	if rec3.Code != 200 {
-		t.Fatalf("reimport: %d %s", rec3.Code, rec3.Body.String())
-	}
-	var res map[string]any
-	_ = json.Unmarshal(rec3.Body.Bytes(), &res)
-	if int(res["updated"].(float64)) < 1 && int(res["created"].(float64)) < 1 {
-		t.Fatalf("expected upsert counts: %+v", res)
-	}
-	rec4 := doAuthedJSON(t, srv, sess, http.MethodPost, "/api/industrial/tags", map[string]any{"demo": true})
-	if rec4.Code != 200 {
-		t.Fatalf("tags: %d %s", rec4.Code, rec4.Body.String())
-	}
-}
-
 func TestImportStarterTemplate(t *testing.T) {
 	srv, sess := newReleaseTestServer(t)
 	rec := doAuthedJSON(t, srv, sess, http.MethodGet, "/api/import/template?entity=people&format=csv", nil)
@@ -153,7 +122,7 @@ func TestStorageLayoutExpandedFolders(t *testing.T) {
 		Version    string            `json:"version"`
 	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &info)
-	for _, k := range []string{"people", "vendors", "payroll", "assets", "parts", "locations", "sops", "manuals", "pictures", "floorplans", "plc"} {
+	for _, k := range []string{"people", "vendors", "payroll", "assets", "parts", "locations", "sops", "manuals", "pictures", "floorplans"} {
 		if info.Subfolders[k] == "" {
 			t.Fatalf("missing folder %s in %+v", k, info.Subfolders)
 		}
