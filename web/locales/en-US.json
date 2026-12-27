@@ -24,7 +24,8 @@
     "files": "Files",
     "unifi": "UniFi Discovery",
     "messaging": "Team Messaging",
-    "settings": "Settings"
+    "settings": "Settings",
+    "import": "Import Center"
   },
   "top": {
     "theme": "Theme",
@@ -65,7 +66,15 @@
     "got_it": "Got it!",
     "new_wo": "+ Work Order",
     "decline": "Decline",
-    "submit_request": "Submit Request"
+    "submit_request": "Submit Request",
+    "open_import": "⬇ Import",
+    "choose_files": "Choose / Drop Files",
+    "dry_run": "Dry-Run Preview",
+    "commit_import": "Commit Import",
+    "demo_directory": "Demo / Offline Pull",
+    "sync_preview": "Dry-Run Diff",
+    "sync_commit": "Sync as Master",
+    "upload_hr": "Upload HR/LDIF"
   },
   "sections": {
     "assets_tree": "Building → Room → Equipment → Components",
@@ -82,7 +91,11 @@
     "trends": "Trends",
     "failing": "Failing",
     "burn": "Burn Rate",
-    "life": "Life Comparison"
+    "life": "Life Comparison",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Master Directory / HR Sync",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "All",
@@ -96,7 +109,8 @@
     "medium": "Medium",
     "high": "High",
     "critical": "Critical",
-    "on_hold": "On Hold"
+    "on_hold": "On Hold",
+    "entity": "Entity"
   },
   "status": {
     "operational": "Operational",
@@ -205,7 +219,8 @@
     "gear_no_pm": "No PMs",
     "gear_wo_preview": "Work Order · Asset Preview",
     "gear_linked_asset": "Linked Asset",
-    "gear_priority": "Priority"
+    "gear_priority": "Priority",
+    "nav_import": "Universal Import Center — bulk CSV/JSON/LDIF/vCard import and Master Directory sync."
   },
   "views": {
     "list": "List View",

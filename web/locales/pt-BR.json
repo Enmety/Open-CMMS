@@ -24,7 +24,8 @@
     "files": "Arquivos",
     "unifi": "Descoberta UniFi",
     "messaging": "Mensagens da equipe",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "import": "Central de Importação"
   },
   "top": {
     "theme": "Tema",
@@ -65,7 +66,15 @@
     "got_it": "Entendi!",
     "new_wo": "+ Ordem de serviço",
     "decline": "Recusar",
-    "submit_request": "Enviar solicitação"
+    "submit_request": "Enviar solicitação",
+    "open_import": "⬇ Importar",
+    "choose_files": "Escolher / Soltar",
+    "dry_run": "Prévia",
+    "commit_import": "Confirmar importação",
+    "demo_directory": "Demo / Offline",
+    "sync_preview": "Diff de teste",
+    "sync_commit": "Sincronizar Master",
+    "upload_hr": "Enviar RH/LDIF"
   },
   "sections": {
     "assets_tree": "Prédio → Sala → Equipamento → Componentes",
@@ -82,7 +91,11 @@
     "trends": "Tendências",
     "failing": "Falhas",
     "burn": "Consumo",
-    "life": "Vida Útil"
+    "life": "Vida Útil",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Sync Diretório / RH",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Todas",
@@ -96,7 +109,8 @@
     "medium": "Média",
     "high": "Alta",
     "critical": "Crítica",
-    "on_hold": "Em espera"
+    "on_hold": "Em espera",
+    "entity": "Entidade"
   },
   "status": {
     "operational": "Operacional",
@@ -205,7 +219,8 @@
     "gear_no_pm": "Sem PMs",
     "gear_wo_preview": "Ordem · Prévia do Ativo",
     "gear_linked_asset": "Ativo Vinculado",
-    "gear_priority": "Prioridade"
+    "gear_priority": "Prioridade",
+    "nav_import": "Importação universal e sync de diretório."
   },
   "views": {
     "list": "Visualização em lista",

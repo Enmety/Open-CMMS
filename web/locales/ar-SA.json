@@ -24,7 +24,8 @@
     "files": "الملفات",
     "unifi": "اكتشاف UniFi",
     "messaging": "مراسلة الفريق",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "import": "مركز الاستيراد"
   },
   "top": {
     "theme": "المظهر",
@@ -65,7 +66,15 @@
     "got_it": "فهمت!",
     "new_wo": "+ أمر عمل",
     "decline": "رفض",
-    "submit_request": "إرسال الطلب"
+    "submit_request": "إرسال الطلب",
+    "open_import": "⬇ استيراد",
+    "choose_files": "اختر / أفلت ملفات",
+    "dry_run": "معاينة تجريبية",
+    "commit_import": "تأكيد الاستيراد",
+    "demo_directory": "تجريبي / دون اتصال",
+    "sync_preview": "معاينة الفروقات",
+    "sync_commit": "مزامنة رئيسية",
+    "upload_hr": "رفع HR/LDIF"
   },
   "sections": {
     "assets_tree": "المبنى ← الغرفة ← المعدات ← المكونات",
@@ -82,7 +91,11 @@
     "trends": "الاتجاهات",
     "failing": "الأعطال",
     "burn": "الاستهلاك",
-    "life": "العمر الافتراضي"
+    "life": "العمر الافتراضي",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "مزامنة الدليل / الموارد البشرية",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "الكل",
@@ -96,7 +109,8 @@
     "medium": "متوسطة",
     "high": "عالية",
     "critical": "حرجة",
-    "on_hold": "معلّق"
+    "on_hold": "معلّق",
+    "entity": "الكيان"
   },
   "status": {
     "operational": "يعمل",
@@ -205,7 +219,8 @@
     "gear_no_pm": "لا توجد صيانات",
     "gear_wo_preview": "أمر عمل · معاينة الأصل",
     "gear_linked_asset": "الأصل المرتبط",
-    "gear_priority": "الأولوية"
+    "gear_priority": "الأولوية",
+    "nav_import": "استيراد شامل ومزامنة الدليل."
   },
   "views": {
     "list": "عرض القائمة",

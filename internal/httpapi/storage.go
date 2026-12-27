@@ -18,13 +18,9 @@ func (s *Server) getStorageInfo(w http.ResponseWriter, r *http.Request, cu ctxUs
 	writeJSON(w, http.StatusOK, map[string]any{
 		"data_dir":    layout.DataDir,
 		"imports_dir": layout.ImportsDir,
-		"subfolders": map[string]string{
-			"assets":     layout.Assets,
-			"pictures":   layout.Pictures,
-			"floorplans": layout.Floorplans,
-			"manuals":    layout.Manuals,
-		},
-		"platform": runtime.GOOS,
+		"subfolders":  layout.SubfolderMap(),
+		"platform":    runtime.GOOS,
+		"version":     AppVersion,
 	})
 }
 
@@ -45,13 +41,8 @@ func (s *Server) openImportsFolder(w http.ResponseWriter, r *http.Request, cu ct
 		"path":        layout.ImportsDir,
 		"imports_dir": layout.ImportsDir,
 		"data_dir":    layout.DataDir,
-		"subfolders": map[string]string{
-			"assets":     layout.Assets,
-			"pictures":   layout.Pictures,
-			"floorplans": layout.Floorplans,
-			"manuals":    layout.Manuals,
-		},
-		"platform": runtime.GOOS,
-		"message":  msg,
+		"subfolders":  layout.SubfolderMap(),
+		"platform":    runtime.GOOS,
+		"message":     msg,
 	})
 }

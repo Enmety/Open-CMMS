@@ -24,7 +24,8 @@
     "files": "Bestanden",
     "unifi": "UniFi-detectie",
     "messaging": "Teamberichten",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "import": "Importcentrum"
   },
   "top": {
     "theme": "Thema",
@@ -65,7 +66,15 @@
     "got_it": "Begrepen!",
     "new_wo": "+ Werkorder",
     "decline": "Afwijzen",
-    "submit_request": "Aanvraag indienen"
+    "submit_request": "Aanvraag indienen",
+    "open_import": "⬇ Importeren",
+    "choose_files": "Kies / Sleep bestanden",
+    "dry_run": "Proefrun",
+    "commit_import": "Import bevestigen",
+    "demo_directory": "Demo / Offline",
+    "sync_preview": "Diff-voorbeeld",
+    "sync_commit": "Sync als Master",
+    "upload_hr": "HR/LDIF uploaden"
   },
   "sections": {
     "assets_tree": "Gebouw → Ruimte → Apparaat → Onderdelen",
@@ -82,7 +91,11 @@
     "trends": "Trends",
     "failing": "Storingen",
     "burn": "Verbruik",
-    "life": "Levensduur"
+    "life": "Levensduur",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Directory-/HR-sync",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Alle",
@@ -96,7 +109,8 @@
     "medium": "Middel",
     "high": "Hoog",
     "critical": "Kritiek",
-    "on_hold": "In de wacht"
+    "on_hold": "In de wacht",
+    "entity": "Entiteit"
   },
   "status": {
     "operational": "Operationeel",
@@ -205,7 +219,8 @@
     "gear_no_pm": "Geen PM's",
     "gear_wo_preview": "Order · Apparaatvoorbeeld",
     "gear_linked_asset": "Gekoppeld apparaat",
-    "gear_priority": "Prioriteit"
+    "gear_priority": "Prioriteit",
+    "nav_import": "Universele import en directory-sync."
   },
   "views": {
     "list": "Lijstweergave",

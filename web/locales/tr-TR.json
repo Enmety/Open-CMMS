@@ -24,7 +24,8 @@
     "files": "Dosyalar",
     "unifi": "UniFi keşfi",
     "messaging": "Ekip mesajlaşması",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "import": "İçe Aktarma Merkezi"
   },
   "top": {
     "theme": "Tema",
@@ -65,7 +66,15 @@
     "got_it": "Anladım!",
     "new_wo": "+ İş emri",
     "decline": "Reddet",
-    "submit_request": "Talep gönder"
+    "submit_request": "Talep gönder",
+    "open_import": "⬇ İçe Aktar",
+    "choose_files": "Dosya seç / bırak",
+    "dry_run": "Kuru çalıştırma",
+    "commit_import": "İçe aktarmayı onayla",
+    "demo_directory": "Demo / Çevrimdışı",
+    "sync_preview": "Diff önizleme",
+    "sync_commit": "Master senkron",
+    "upload_hr": "HR/LDIF yükle"
   },
   "sections": {
     "assets_tree": "Bina → Oda → Ekipman → Parçalar",
@@ -82,7 +91,11 @@
     "trends": "Eğilimler",
     "failing": "Arızalar",
     "burn": "Tüketim",
-    "life": "Ömür"
+    "life": "Ömür",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Dizin / İK senkronu",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Tümü",
@@ -96,7 +109,8 @@
     "medium": "Orta",
     "high": "Yüksek",
     "critical": "Kritik",
-    "on_hold": "Beklemede"
+    "on_hold": "Beklemede",
+    "entity": "Varlık"
   },
   "status": {
     "operational": "Çalışıyor",
@@ -205,7 +219,8 @@
     "gear_no_pm": "PM yok",
     "gear_wo_preview": "İş Emri · Varlık Önizleme",
     "gear_linked_asset": "Bağlı Varlık",
-    "gear_priority": "Öncelik"
+    "gear_priority": "Öncelik",
+    "nav_import": "Evrensel içe aktarma ve dizin senkronu."
   },
   "views": {
     "list": "Liste görünümü",

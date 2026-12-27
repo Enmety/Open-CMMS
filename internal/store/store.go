@@ -87,7 +87,8 @@ func scanUser(scanner interface{ Scan(dest ...any) error }) (models.User, error)
 	var u models.User
 	var view, edit, manage, approve, export, totp, mustChange, loginEnabled int
 	var secret, teamsEmail, slackHandle, permsJSON, avatarURL, avatarIcon sql.NullString
-	err := scanner.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &view, &edit, &manage, &approve, &export, &secret, &totp, &teamsEmail, &slackHandle, &mustChange, &permsJSON, &loginEnabled, &avatarURL, &avatarIcon, &u.CreatedAt)
+	var email, displayName, extSrc, extID, dept, jobTitle, empID, phone, manager, empStatus sql.NullString
+	err := scanner.Scan(&u.ID, &u.Username, &u.PasswordHash, &u.Role, &view, &edit, &manage, &approve, &export, &secret, &totp, &teamsEmail, &slackHandle, &mustChange, &permsJSON, &loginEnabled, &avatarURL, &avatarIcon, &email, &displayName, &extSrc, &extID, &dept, &jobTitle, &empID, &phone, &manager, &empStatus, &u.CreatedAt)
 	if err != nil {
 		return u, err
 	}
@@ -107,11 +108,24 @@ func scanUser(scanner interface{ Scan(dest ...any) error }) (models.User, error)
 	u.LoginEnabled = asBool(loginEnabled)
 	u.AvatarURL = scanNullString(avatarURL)
 	u.AvatarIcon = scanNullString(avatarIcon)
+	u.Email = scanNullString(email)
+	u.DisplayName = scanNullString(displayName)
+	u.ExternalSource = scanNullString(extSrc)
+	u.ExternalID = scanNullString(extID)
+	u.Department = scanNullString(dept)
+	u.JobTitle = scanNullString(jobTitle)
+	u.EmployeeID = scanNullString(empID)
+	u.Phone = scanNullString(phone)
+	u.Manager = scanNullString(manager)
+	u.EmploymentStatus = scanNullString(empStatus)
+	if u.EmploymentStatus == "" {
+		u.EmploymentStatus = "active"
+	}
 	u.DetailedPermissions = auth.ResolveDetailedPermissions(u.Role, u.Permissions, u.PermissionsJSON, u.LoginEnabled)
 	return u, nil
 }
 
-const userCols = `id, username, password_hash, role, perm_view_assets, perm_edit_custom_fields, perm_manage_work_orders, perm_approve_pms, perm_export_reports, totp_secret, totp_enabled, teams_email, slack_handle, must_change_password, permissions_json, login_enabled, avatar_url, avatar_icon, created_at`
+const userCols = `id, username, password_hash, role, perm_view_assets, perm_edit_custom_fields, perm_manage_work_orders, perm_approve_pms, perm_export_reports, totp_secret, totp_enabled, teams_email, slack_handle, must_change_password, permissions_json, login_enabled, avatar_url, avatar_icon, email, display_name, external_source, external_id, department, job_title, employee_id, phone, manager, employment_status, created_at`
 
 func (s *Store) UserCount() (int, error) {
 	var n int
@@ -211,6 +225,50 @@ func (s *Store) UpdateUserPerms(id int64, role string, perms auth.Permissions) e
 func (s *Store) SetUserMessagingHandles(id int64, teamsEmail, slackHandle string) error {
 	_, err := s.db().Exec(`UPDATE users SET teams_email=?, slack_handle=?, updated_at=? WHERE id=?`, strings.TrimSpace(teamsEmail), strings.TrimSpace(slackHandle), now(), id)
 	return err
+}
+
+// FindUserByExternal looks up a user by directory source + external id.
+func (s *Store) FindUserByExternal(source, externalID string) (models.User, error) {
+	source = strings.TrimSpace(source)
+	externalID = strings.TrimSpace(externalID)
+	if source == "" || externalID == "" {
+		return models.User{}, sql.ErrNoRows
+	}
+	return scanUser(s.db().QueryRow(`SELECT `+userCols+` FROM users WHERE external_source=? AND external_id=?`, source, externalID))
+}
+
+// FindUserByEmail matches against email or teams_email (case-insensitive).
+func (s *Store) FindUserByEmail(email string) (models.User, error) {
+	email = strings.TrimSpace(strings.ToLower(email))
+	if email == "" {
+		return models.User{}, sql.ErrNoRows
+	}
+	return scanUser(s.db().QueryRow(`SELECT `+userCols+` FROM users WHERE lower(email)=? OR lower(teams_email)=?`, email, email))
+}
+
+// UpdateUserDirectory writes HR/directory profile fields for a user.
+func (s *Store) UpdateUserDirectory(id int64, email, displayName, extSrc, extID, dept, jobTitle, empID, phone, manager, empStatus string) error {
+	if strings.TrimSpace(empStatus) == "" {
+		empStatus = "active"
+	}
+	_, err := s.db().Exec(`UPDATE users SET email=?, display_name=?, external_source=?, external_id=?, department=?, job_title=?, employee_id=?, phone=?, manager=?, employment_status=?, updated_at=? WHERE id=?`,
+		strings.TrimSpace(email), strings.TrimSpace(displayName), strings.TrimSpace(extSrc), strings.TrimSpace(extID),
+		strings.TrimSpace(dept), strings.TrimSpace(jobTitle), strings.TrimSpace(empID), strings.TrimSpace(phone),
+		strings.TrimSpace(manager), strings.TrimSpace(empStatus), now(), id)
+	return err
+}
+
+// SetLoginEnabled toggles whether the account may sign in (safe deactivate).
+func (s *Store) SetLoginEnabled(id int64, enabled bool) error {
+	_, err := s.db().Exec(`UPDATE users SET login_enabled=?, updated_at=? WHERE id=?`, boolInt(enabled), now(), id)
+	return err
+}
+
+// CountActiveAdmins returns users with Admin/Administrator role and login enabled.
+func (s *Store) CountActiveAdmins() (int, error) {
+	var n int
+	err := s.db().QueryRow(`SELECT COUNT(*) FROM users WHERE login_enabled=1 AND lower(role) IN ('admin','administrator')`).Scan(&n)
+	return n, err
 }
 
 func (s *Store) SetPasswordHash(id int64, hash string) error {

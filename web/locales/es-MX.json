@@ -24,7 +24,8 @@
     "files": "Archivos",
     "unifi": "Descubrimiento UniFi",
     "messaging": "Mensajería del equipo",
-    "settings": "Configuración"
+    "settings": "Configuración",
+    "import": "Centro de Importación"
   },
   "top": {
     "theme": "Tema",
@@ -65,7 +66,15 @@
     "got_it": "¡Entendido!",
     "new_wo": "+ Orden de trabajo",
     "decline": "Rechazar",
-    "submit_request": "Enviar solicitud"
+    "submit_request": "Enviar solicitud",
+    "open_import": "⬇ Importar",
+    "choose_files": "Elegir / Soltar archivos",
+    "dry_run": "Vista previa",
+    "commit_import": "Confirmar importación",
+    "demo_directory": "Demo / Sin conexión",
+    "sync_preview": "Diff de prueba",
+    "sync_commit": "Sincronizar como Master",
+    "upload_hr": "Subir HR/LDIF"
   },
   "sections": {
     "assets_tree": "Edificio → Cuarto → Equipo → Componentes",
@@ -82,7 +91,11 @@
     "trends": "Tendencias",
     "failing": "Fallas",
     "burn": "Consumo",
-    "life": "Vida Útil"
+    "life": "Vida Útil",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Sincronización Directorio / RR.HH.",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Todas",
@@ -96,7 +109,8 @@
     "medium": "Media",
     "high": "Alta",
     "critical": "Crítica",
-    "on_hold": "En espera"
+    "on_hold": "En espera",
+    "entity": "Entidad"
   },
   "status": {
     "operational": "Operativo",
@@ -205,7 +219,8 @@
     "gear_no_pm": "Sin PMs",
     "gear_wo_preview": "Orden · Vista del Activo",
     "gear_linked_asset": "Activo Vinculado",
-    "gear_priority": "Prioridad"
+    "gear_priority": "Prioridad",
+    "nav_import": "Centro de importación universal y sincronización de directorio."
   },
   "views": {
     "list": "Vista de lista",

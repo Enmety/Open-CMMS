@@ -24,7 +24,8 @@
     "files": "Tệp",
     "unifi": "Khám phá UniFi",
     "messaging": "Nhắn tin nhóm",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "import": "Trung tâm nhập"
   },
   "top": {
     "theme": "Giao Diện",
@@ -65,7 +66,15 @@
     "got_it": "Đã Hiểu!",
     "new_wo": "+ Lệnh công việc",
     "decline": "Từ chối",
-    "submit_request": "Gửi yêu cầu"
+    "submit_request": "Gửi yêu cầu",
+    "open_import": "⬇ Nhập",
+    "choose_files": "Chọn / Thả tệp",
+    "dry_run": "Xem trước",
+    "commit_import": "Xác nhận nhập",
+    "demo_directory": "Demo / Ngoại tuyến",
+    "sync_preview": "Diff xem trước",
+    "sync_commit": "Đồng bộ Master",
+    "upload_hr": "Tải HR/LDIF"
   },
   "sections": {
     "assets_tree": "Tòa Nhà → Phòng → Thiết Bị → Linh Kiện",
@@ -82,7 +91,11 @@
     "trends": "Xu Hướng",
     "failing": "Sự Cố",
     "burn": "Tiêu Hao",
-    "life": "Tuổi Thọ"
+    "life": "Tuổi Thọ",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Đồng bộ thư mục / HR",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "Tất Cả",
@@ -96,7 +109,8 @@
     "medium": "Trung bình",
     "high": "Cao",
     "critical": "Khẩn cấp",
-    "on_hold": "Tạm dừng"
+    "on_hold": "Tạm dừng",
+    "entity": "Thực thể"
   },
   "status": {
     "operational": "Đang Hoạt Động",
@@ -205,7 +219,8 @@
     "gear_no_pm": "Không có PM",
     "gear_wo_preview": "Phiếu Việc · Xem Nhanh Tài Sản",
     "gear_linked_asset": "Tài sản liên kết",
-    "gear_priority": "Ưu tiên"
+    "gear_priority": "Ưu tiên",
+    "nav_import": "Nhập phổ quát và đồng bộ thư mục."
   },
   "views": {
     "list": "Xem danh sách",

@@ -24,7 +24,8 @@
     "files": "파일",
     "unifi": "UniFi 검색",
     "messaging": "팀 메시징",
-    "settings": "설정"
+    "settings": "설정",
+    "import": "가져오기 센터"
   },
   "top": {
     "theme": "테마",
@@ -65,7 +66,15 @@
     "got_it": "확인",
     "new_wo": "+ 작업 지시",
     "decline": "거절",
-    "submit_request": "요청 제출"
+    "submit_request": "요청 제출",
+    "open_import": "⬇ 가져오기",
+    "choose_files": "파일 선택",
+    "dry_run": "미리보기",
+    "commit_import": "가져오기 확정",
+    "demo_directory": "데모 / 오프라인",
+    "sync_preview": "차이 미리보기",
+    "sync_commit": "마스터 동기화",
+    "upload_hr": "HR/LDIF 업로드"
   },
   "sections": {
     "assets_tree": "건물 → 공간 → 설비 → 구성품",
@@ -82,7 +91,11 @@
     "trends": "추세",
     "failing": "고장",
     "burn": "소모율",
-    "life": "수명 비교"
+    "life": "수명 비교",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, and floorplans. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "디렉터리/HR 동기화",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."
   },
   "filters": {
     "all": "전체",
@@ -96,7 +109,8 @@
     "medium": "보통",
     "high": "높음",
     "critical": "긴급",
-    "on_hold": "보류"
+    "on_hold": "보류",
+    "entity": "엔티티"
   },
   "status": {
     "operational": "정상 가동",
@@ -205,7 +219,8 @@
     "gear_no_pm": "PM 없음",
     "gear_wo_preview": "작업지시 · 설비 미리보기",
     "gear_linked_asset": "연결된 설비",
-    "gear_priority": "우선순위"
+    "gear_priority": "우선순위",
+    "nav_import": "유니버설 가져오기 및 디렉터리 동기화."
   },
   "views": {
     "list": "목록 보기",
