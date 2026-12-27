@@ -22,7 +22,7 @@ const (
 	EntityPicture    EntityType = "pictures"
 	EntityFloorplan  EntityType = "floorplans"
 	EntityUnknown    EntityType = "unknown"
-}
+)
 
 // ParsedTable is a normalized tabular import (headers + rows of string cells).
 type ParsedTable struct {
