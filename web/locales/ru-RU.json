@@ -24,7 +24,9 @@
     "files": "Файлы",
     "unifi": "Обнаружение UniFi",
     "messaging": "Командный чат",
-    "settings": "Настройки"
+    "settings": "Настройки",
+    "import": "Центр импорта",
+    "industrial": "Пром. обнаружение"
   },
   "top": {
     "theme": "Тема",
@@ -65,7 +67,19 @@
     "got_it": "Понятно!",
     "new_wo": "+ Наряд",
     "decline": "Отклонить",
-    "submit_request": "Отправить заявку"
+    "submit_request": "Отправить заявку",
+    "open_import": "⬇ Импорт",
+    "choose_files": "Выбрать файлы",
+    "dry_run": "Пробный просмотр",
+    "commit_import": "Применить импорт",
+    "demo_directory": "Демо / Офлайн",
+    "sync_preview": "Diff-превью",
+    "sync_commit": "Синхр. Master",
+    "upload_hr": "Загрузить HR/LDIF",
+    "demo_plant": "Демо-скан завода",
+    "import_plant": "Импорт активов",
+    "demo_tags": "Демо PLC-теги",
+    "probe": "Зонд"
   },
   "sections": {
     "assets_tree": "Здание → Комната → Оборудование → Узлы",
@@ -82,7 +96,12 @@
     "trends": "Тренды",
     "failing": "Поломки",
     "burn": "Расход",
-    "life": "Срок службы"
+    "life": "Срок службы",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Синхр. каталога / HR",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "Все",
@@ -96,7 +115,8 @@
     "medium": "Средний",
     "high": "Высокий",
     "critical": "Критический",
-    "on_hold": "На паузе"
+    "on_hold": "На паузе",
+    "entity": "Сущность"
   },
   "status": {
     "operational": "Исправно",
@@ -205,7 +225,9 @@
     "gear_no_pm": "Нет ТО",
     "gear_wo_preview": "Заявка · Просмотр актива",
     "gear_linked_asset": "Связанный актив",
-    "gear_priority": "Приоритет"
+    "gear_priority": "Приоритет",
+    "nav_import": "Универсальный импорт и синхронизация каталога.",
+    "nav_industrial": "Промышленное и legacy-обнаружение."
   },
   "views": {
     "list": "Список",

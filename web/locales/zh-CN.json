@@ -24,7 +24,9 @@
     "files": "文件",
     "unifi": "UniFi 发现",
     "messaging": "团队消息",
-    "settings": "设置"
+    "settings": "设置",
+    "import": "导入中心",
+    "industrial": "工业发现"
   },
   "top": {
     "theme": "主题",
@@ -65,7 +67,19 @@
     "got_it": "知道了！",
     "new_wo": "+ 工单",
     "decline": "拒绝",
-    "submit_request": "提交请求"
+    "submit_request": "提交请求",
+    "open_import": "⬇ 导入",
+    "choose_files": "选择/拖放文件",
+    "dry_run": "预演",
+    "commit_import": "确认导入",
+    "demo_directory": "演示 / 离线",
+    "sync_preview": "差异预览",
+    "sync_commit": "主目录同步",
+    "upload_hr": "上传HR/LDIF",
+    "demo_plant": "演示工厂扫描",
+    "import_plant": "导入资产",
+    "demo_tags": "演示PLC标签",
+    "probe": "探测"
   },
   "sections": {
     "assets_tree": "建筑 → 房间 → 设备 → 部件",
@@ -82,7 +96,12 @@
     "trends": "趋势",
     "failing": "故障",
     "burn": "消耗率",
-    "life": "寿命对比"
+    "life": "寿命对比",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "目录/人事同步",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "全部",
@@ -96,7 +115,8 @@
     "medium": "中",
     "high": "高",
     "critical": "紧急",
-    "on_hold": "暂停"
+    "on_hold": "暂停",
+    "entity": "实体"
   },
   "status": {
     "operational": "正常运行",
@@ -205,7 +225,9 @@
     "gear_no_pm": "无保养计划",
     "gear_wo_preview": "工单 · 设备预览",
     "gear_linked_asset": "关联资产",
-    "gear_priority": "优先级"
+    "gear_priority": "优先级",
+    "nav_import": "通用导入与目录同步。",
+    "nav_industrial": "工业与传统设备发现。"
   },
   "views": {
     "list": "列表视图",

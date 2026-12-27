@@ -241,6 +241,25 @@ html[data-theme="glass"] .sidebar.open {
   border-color: color-mix(in srgb, var(--sidebar-ink) 35%, transparent);
 }
 
+.sidebar-version {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+  padding-top: 4px;
+}
+
+.import-center .import-drop-label,
+.import-center .toolbar.wrap {
+  flex-wrap: wrap;
+}
+
+.import-preview,
+.directory-preview {
+  margin-top: 8px;
+  overflow: auto;
+}
+
 .nav-item {
   display: flex;
   align-items: center;

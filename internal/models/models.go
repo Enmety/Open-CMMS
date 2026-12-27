@@ -15,6 +15,16 @@ type User struct {
 	SlackHandle         string                   `json:"slack_handle"`
 	AvatarURL           string                   `json:"avatar_url"`
 	AvatarIcon          string                   `json:"avatar_icon"`
+	Email               string                   `json:"email"`
+	DisplayName         string                   `json:"display_name"`
+	ExternalSource      string                   `json:"external_source,omitempty"`
+	ExternalID          string                   `json:"external_id,omitempty"`
+	Department          string                   `json:"department"`
+	JobTitle            string                   `json:"job_title"`
+	EmployeeID          string                   `json:"employee_id"`
+	Phone               string                   `json:"phone"`
+	Manager             string                   `json:"manager"`
+	EmploymentStatus    string                   `json:"employment_status"`
 	CreatedAt           string                   `json:"created_at"`
 	PasswordHash        string                   `json:"-"`
 	TOTPSecret          string                   `json:"-"`

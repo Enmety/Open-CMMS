@@ -25,7 +25,8 @@ import (
 )
 
 // AppVersion is the user-facing release label printed at startup.
-const AppVersion = "V1.2.4-beta"
+// Override at link time with: -ldflags "-X open-cmms/internal/httpapi.AppVersion=1.4.1"
+var AppVersion = "1.4.0"
 
 const cookieName = "cmms_session"
 
@@ -81,6 +82,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
+	s.mux.HandleFunc("GET /api/version", s.getVersion)
 
 	s.mux.HandleFunc("POST /api/auth/login", s.login)
 	s.mux.HandleFunc("GET /api/auth/login-hint", s.loginHint)
@@ -203,6 +205,35 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/integrations/unifi/demo-scan", s.auth(s.demoScanUniFi))
 	s.mux.HandleFunc("POST /api/integrations/unifi/import", s.auth(s.importUniFi))
 	s.mux.HandleFunc("POST /api/integrations/unifi/health-check", s.auth(s.healthCheckUniFi))
+
+	// Universal Import Center
+	s.mux.HandleFunc("POST /api/import/preview", s.auth(s.importPreview))
+	s.mux.HandleFunc("POST /api/import/commit", s.auth(s.importCommit))
+	s.mux.HandleFunc("POST /api/import/bulk", s.auth(s.importBulk))
+	s.mux.HandleFunc("GET /api/import/template", s.auth(s.importStarterTemplate))
+
+	// Master Directory / HR Sync
+	s.mux.HandleFunc("GET /api/directory/settings", s.auth(s.getDirectorySettings))
+	s.mux.HandleFunc("PUT /api/directory/settings", s.auth(s.putDirectorySettings))
+	s.mux.HandleFunc("POST /api/directory/pull", s.auth(s.directoryPull))
+	s.mux.HandleFunc("POST /api/directory/demo", s.auth(s.directoryDemoPull))
+	s.mux.HandleFunc("POST /api/directory/sync/preview", s.auth(s.directorySyncPreview))
+	s.mux.HandleFunc("POST /api/directory/sync/commit", s.auth(s.directorySyncCommit))
+
+	// SCIM 2.0 provisioning
+	s.mux.HandleFunc("GET /scim/v2/ServiceProviderConfig", s.scimAuth(s.scimServiceProviderConfig))
+	s.mux.HandleFunc("GET /scim/v2/Schemas", s.scimAuth(s.scimSchemas))
+	s.mux.HandleFunc("GET /scim/v2/Users", s.scimAuth(s.scimListUsers))
+	s.mux.HandleFunc("POST /scim/v2/Users", s.scimAuth(s.scimCreateUser))
+	s.mux.HandleFunc("GET /scim/v2/Users/{id}", s.scimAuth(s.scimGetUser))
+	s.mux.HandleFunc("PUT /scim/v2/Users/{id}", s.scimAuth(s.scimReplaceUser))
+	s.mux.HandleFunc("DELETE /scim/v2/Users/{id}", s.scimAuth(s.scimDeleteUser))
+
+	// Industrial & Legacy Discovery
+	s.mux.HandleFunc("POST /api/industrial/demo-scan", s.auth(s.industrialDemoScan))
+	s.mux.HandleFunc("POST /api/industrial/probe", s.auth(s.industrialProbe))
+	s.mux.HandleFunc("POST /api/industrial/import", s.auth(s.industrialImport))
+	s.mux.HandleFunc("POST /api/industrial/tags", s.auth(s.industrialImportTags))
 
 	s.mux.HandleFunc("GET /api/v1/openapi.yaml", s.openAPI)
 	s.mux.HandleFunc("GET /api/v1/locations", s.tokenAuth(s.listLocations))
@@ -1254,6 +1285,16 @@ func publicUser(u models.User) map[string]any {
 		"slack_handle":         u.SlackHandle,
 		"avatar_url":           u.AvatarURL,
 		"avatar_icon":          u.AvatarIcon,
+		"email":                u.Email,
+		"display_name":         u.DisplayName,
+		"external_source":      u.ExternalSource,
+		"external_id":          u.ExternalID,
+		"department":           u.Department,
+		"job_title":            u.JobTitle,
+		"employee_id":          u.EmployeeID,
+		"phone":                u.Phone,
+		"manager":              u.Manager,
+		"employment_status":    u.EmploymentStatus,
 		"created_at":           u.CreatedAt,
 	}
 }

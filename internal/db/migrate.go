@@ -226,7 +226,10 @@ func Migrate(sqlDB *sql.DB) error {
 	if err := migrateV5(sqlDB); err != nil {
 		return err
 	}
-	return migrateV6(sqlDB)
+	if err := migrateV6(sqlDB); err != nil {
+		return err
+	}
+	return migrateV7(sqlDB)
 }
 
 const schemaV2 = `
@@ -437,6 +440,35 @@ func migrateV6(sqlDB *sql.DB) error {
 	}
 	if n == 0 {
 		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (6, ?)`, time.Now().UTC().Format(time.RFC3339))
+		return err
+	}
+	return nil
+}
+
+func migrateV7(sqlDB *sql.DB) error {
+	cols := []struct{ name, decl string }{
+		{"email", "TEXT NOT NULL DEFAULT ''"},
+		{"display_name", "TEXT NOT NULL DEFAULT ''"},
+		{"external_source", "TEXT NOT NULL DEFAULT ''"},
+		{"external_id", "TEXT NOT NULL DEFAULT ''"},
+		{"department", "TEXT NOT NULL DEFAULT ''"},
+		{"job_title", "TEXT NOT NULL DEFAULT ''"},
+		{"employee_id", "TEXT NOT NULL DEFAULT ''"},
+		{"phone", "TEXT NOT NULL DEFAULT ''"},
+		{"manager", "TEXT NOT NULL DEFAULT ''"},
+		{"employment_status", "TEXT NOT NULL DEFAULT 'active'"},
+	}
+	for _, c := range cols {
+		if err := addColumn(sqlDB, "users", c.name, c.decl); err != nil {
+			return fmt.Errorf("migrate v7 users.%s: %w", c.name, err)
+		}
+	}
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 7`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (7, ?)`, time.Now().UTC().Format(time.RFC3339))
 		return err
 	}
 	return nil

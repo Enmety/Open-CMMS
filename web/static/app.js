@@ -101,6 +101,8 @@ const state = {
   hudMenuOpen: false, tagPhotoId: null, tagStep: 0, focusPanel: "",
   chart: null, burnChartObj: null, campusMap: null,
   campusCam: { yaw: 0.7, zoom: 1, rotate: true, building: null, floor: "Roof" },
+  appVersion: "", importPreview: null, importEntity: "people", directoryPreview: null,
+  directorySource: "ldap", industrialScan: null, directorySettings: null,
 };
 
 const NAV_ITEMS = [
@@ -116,7 +118,9 @@ const NAV_ITEMS = [
   { id: "vendors", labelKey: "nav.vendors", fallback: "Vendors & Contractors", tip: "tips.nav_team" },
   { id: "categories", labelKey: "nav.categories", fallback: "Categories", tip: "tips.nav_assets" },
   { id: "files", labelKey: "nav.files", fallback: "Files", tip: "tips.nav_exports" },
+  { id: "import", labelKey: "nav.import", fallback: "Import Center", tip: "tips.nav_import" },
   { id: "unifi", labelKey: "nav.unifi", fallback: "UniFi Discovery", tip: "tips.nav_assets" },
+  { id: "industrial", labelKey: "nav.industrial", fallback: "Industrial Discovery", tip: "tips.nav_industrial" },
   { id: "messaging", labelKey: "nav.messaging", fallback: "Team Messaging", tip: "tips.nav_team" },
   { id: "settings", labelKey: "nav.settings", fallback: "Settings", tip: "tips.nav_exports" },
 ];
@@ -328,6 +332,11 @@ async function refresh() {
   try { state.assignees = await api("/api/assignees"); } catch {}
   try { state.messagingCfg = await api("/api/integrations/messaging"); } catch {}
   try { state.unifiInfo = await api("/api/integrations/unifi"); } catch {}
+  try {
+    const ver = await api("/api/version");
+    state.appVersion = ver.version || "";
+  } catch { /* version badge optional */ }
+  try { state.directorySettings = await api("/api/directory/settings"); } catch {}
   if (!assets.length) state.selectedAsset = null;
   else if (!assets.find((a) => a.id === state.selectedAsset)) state.selectedAsset = assets[0].id;
   if (state.campusCam.building && !(campus.buildings || []).some((b) => b.name === state.campusCam.building)) {
@@ -348,9 +357,18 @@ function canSeeNav(id) {
   if (id === "people") return canMod("users_permissions", "view") || state.user.role === "Admin" || canFeat("manage_integrations");
   if (id === "messaging") return canFeat("manage_integrations") || state.user.role === "Admin";
   if (id === "unifi") return canFeat("manage_integrations") || state.user.role === "Admin" || state.user.permissions.manage_work_orders;
+  if (id === "import") return canFeat("manage_integrations") || canFeat("manage_settings_backups") || canMod("users_permissions", "add") || state.user.role === "Admin";
+  if (id === "industrial") return canFeat("manage_integrations") || state.user.role === "Admin";
   if (id === "settings") return true;
   if (id === "requests") return true;
   return true;
+}
+function canImportCenter() {
+  return canSeeNav("import");
+}
+function importQuickBtn() {
+  if (!canImportCenter()) return "";
+  return `<button class="btn primary" type="button" data-view-jump="import">${esc(t("actions.open_import", "⬇ Import"))}</button>`;
 }
 function navIcon(id) {
   const paths = {
@@ -366,7 +384,9 @@ function navIcon(id) {
     vendors: '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>',
     categories: '<path d="M4 7h16M4 12h10M4 17h7"/>',
     files: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+    import: '<path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 19h16"/>',
     unifi: '<circle cx="12" cy="12" r="3"/><path d="M5 5a10 10 0 0 1 14 0M3 19a14 14 0 0 1 18 0"/>',
+    industrial: '<rect x="3" y="10" width="18" height="10" rx="1"/><path d="M7 10V6h4v4M13 10V4h4v6M8 14h2M14 14h2"/>',
     messaging: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   };
@@ -401,6 +421,7 @@ function sidebarFootHtml() {
       </select>
     </label>
     <div class="sidebar-util">
+      ${canImportCenter() ? `<button type="button" class="icon-btn" id="openImportCenterBtn" title="${esc(t("nav.import", "Import Center"))}" data-tip="tips.nav_import">${navIcon("import")}</button>` : ""}
       <button type="button" class="icon-btn" id="openImportsBtn" title="${esc(t("sidebar.imports", "Open Imports"))}" data-tip="tips.btn_menu">${navIcon("files")}</button>
       <button type="button" class="icon-btn" id="helpWizardBtn" title="${esc(t("sidebar.help", "Help / Wizard"))}">${navIcon("requests")}</button>
       <button type="button" class="icon-btn" id="quickCalBtn" title="${esc(t("sidebar.calendar", "Calendar"))}">${navIcon("pm")}</button>
@@ -411,6 +432,7 @@ function sidebarFootHtml() {
       <button type="button" class="btn small" id="changePasswordBtn">${esc(t("sidebar.change_password", "Change Password"))}</button>
       <button type="button" class="btn small" id="logoutBtn" data-tip="tips.btn_logout">${esc(t("sidebar.sign_out", "Sign Out"))}</button>
     </div>` : ""}
+    ${state.appVersion ? `<div class="sidebar-version muted" title="Open-CMMS">v${esc(state.appVersion)}</div>` : ""}
   </div>`;
 }
 function workspaceHeaderActions() {
@@ -501,6 +523,8 @@ function viewBody() {
   if (state.view === "vendors") return vendorsPanelView();
   if (state.view === "categories") return categoriesPanelView();
   if (state.view === "files") return filesPanelView();
+  if (state.view === "import") return importCenterView();
+  if (state.view === "industrial") return industrialDiscoveryView();
   if (state.view === "unifi") return `<div id="unifiPanel">${panel(t("nav.unifi", "UniFi Discovery"), unifiPanel())}</div>`;
   if (state.view === "messaging") return `<div id="teamMessagingPanel">${panel(t("nav.messaging", "Team Messaging"), teamMessagingPanel())}</div>`;
   return cockpitView();
@@ -975,6 +999,7 @@ function assetsPanelView() {
   const history = state.workOrders.filter((w) => asset && w.asset_id === asset.id);
   const canSetup = state.user.role === "Admin";
   return `<div class="toolbar">
+    ${importQuickBtn()}
     ${canSetup ? `<button class="btn primary" id="addBuilding" data-tip="tips.btn_add_building">${esc(t("actions.add_building", "+ Add Building"))}</button>
       <button class="btn" id="addRoom" data-tip="tips.btn_add_room">${esc(t("actions.add_room", "+ Add Room / Floor"))}</button>` : ""}
     ${(state.user.role === "Admin" || state.user.permissions.manage_work_orders) ? `<button class="btn" id="addAsset" data-tip="tips.btn_add_asset">${esc(t("actions.add_asset", "+ Add Asset"))}</button>` : ""}
@@ -991,7 +1016,8 @@ function locationsPanelView() {
   const floors = current ? current.floors || [] : [];
   const pin = state.selectedCampusPin;
   const canSetup = state.user.role === "Admin";
-  return `${panel(t("nav.locations", "Locations"), table(["Name","Kind","Color",""], state.locations.map((l) => [
+  return `<div class="toolbar">${importQuickBtn()}</div>
+  ${panel(t("nav.locations", "Locations"), table(["Name","Kind","Color",""], state.locations.map((l) => [
     esc(l.name), esc(titleCaseLabel(l.kind)), l.color ? `<span class="swatch" style="background:${esc(l.color)}"></span>` : "—",
     canSetup ? iconEdit(` data-edit-loc="${l.id}"`) + iconDelete(` data-del-loc="${l.id}"`) : ""
   ])))}
@@ -1012,7 +1038,8 @@ function locationsPanelView() {
 }
 function partsPanelView() {
   const canManage = state.user.permissions.manage_work_orders;
-  return `${panel(t("sections.parts_inventory", "Parts Inventory"), `
+  return `<div class="toolbar">${importQuickBtn()}</div>
+  ${panel(t("sections.parts_inventory", "Parts Inventory"), `
     ${canManage ? `<form id="partForm" class="toolbar"><input name="name" placeholder="Part name" required><input name="sku" placeholder="SKU"><input name="qty_on_hand" type="number" step="any" placeholder="Qty" value="0"><input name="reorder_level" type="number" step="any" placeholder="Reorder" value="0"><button class="btn primary" type="submit">Add Part</button></form>` : ""}
     <table class="data-table"><thead><tr><th>Part</th><th>SKU</th><th>On Hand</th><th>Reorder</th><th>Rated Life</th><th></th></tr></thead>
     <tbody>${state.parts.map((p) => {
@@ -1061,7 +1088,8 @@ function metersPanelView() {
 }
 function vendorsPanelView() {
   const canManage = state.user.role === "Admin" || state.user.permissions.manage_work_orders;
-  return `${panel(t("nav.vendors", "Vendors & Contractors"), `
+  return `<div class="toolbar">${importQuickBtn()}</div>
+  ${panel(t("nav.vendors", "Vendors & Contractors"), `
     ${canManage ? `<form id="vendorForm" class="stack toolbar-grid">
       <input name="name" placeholder="Vendor name" required>
       <input name="contact_name" placeholder="Contact">
@@ -1091,7 +1119,7 @@ function categoriesPanelView() {
 function filesPanelView() {
   const canManage = state.user.permissions.manage_work_orders || state.user.role === "Admin";
   return `${panel(t("nav.files", "Files"), `
-    <div class="toolbar"><button class="btn" type="button" id="openImportsBtn">${esc(t("sidebar.imports", "Open Imports"))}</button></div>
+    <div class="toolbar">${importQuickBtn()}<button class="btn" type="button" id="openImportsBtn">${esc(t("sidebar.imports", "Open Imports"))}</button></div>
     ${canManage ? `<form id="fileUploadForm" class="toolbar"><input type="file" name="file" required><input name="title" placeholder="Title"><select name="kind"><option value="document">Document</option><option value="manual">Manual</option><option value="photo">Photo</option><option value="other">Other</option></select><button class="btn primary" type="submit">Upload</button></form>` : ""}
     <table class="data-table"><thead><tr><th>Title</th><th>Kind</th><th>Size</th><th>Uploaded</th><th></th></tr></thead>
     <tbody>${(state.files || []).map((f) => `<tr>
@@ -1145,8 +1173,9 @@ function teamView() {
       `${actions}${canEditUsers ? `<button class="btn small" type="button" data-avatar-user="${u.id}">Avatar</button>` : ""}`
     ];
   });
-  return `${canAddUsers ? '<div class="toolbar"><button class="btn primary" id="addMember">+ Add Member</button></div>' : ""}
+  return `${canAddUsers || canImportCenter() ? `<div class="toolbar">${importQuickBtn()}${canAddUsers ? '<button class="btn primary" id="addMember">+ Add Member</button>' : ""}</div>` : ""}
     ${canViewUsers ? panel("Users & Permissions Matrix", table(["Member","Role Preset","Teams Email / Account","Slack Handle","Permissions / Password"], memberRows)) : ""}
+    ${canIntegrations || canImportCenter() ? panel(t("sections.directory_sync", "Master Directory / HR Sync"), directorySyncPanel()) : ""}
     ${canIntegrations ? `<div id="teamMessagingPanel">${panel("Team Messaging · Work Order Push (Microsoft Teams, Slack, Notion)", teamMessagingPanel())}</div>` : ""}
     ${securityPanel}
     ${isAdmin ? panel("Read-Only API Tokens", `<form id="tokenForm" class="toolbar"><input name="name" placeholder="Token name"><button class="btn" type="submit">Create Read-Only Token</button></form><div id="tokenOnce"></div>
@@ -1453,6 +1482,12 @@ function bindShell() {
   if (shareKPIBtn) shareKPIBtn.onclick = (e) => { e.stopPropagation(); state.kpiShareOpen = !state.kpiShareOpen; render(); };
   document.querySelectorAll("[data-kpi-share]").forEach((b) => b.onclick = () => handleKPIShare(b.dataset.kpiShare));
   document.querySelectorAll("#openImportsBtn, [data-open-imports]").forEach((b) => b.onclick = openImportsFolder);
+  const openImportCenterBtn = document.getElementById("openImportCenterBtn");
+  if (openImportCenterBtn) openImportCenterBtn.onclick = () => { state.view = "import"; state.sidebarOpen = false; render(); };
+  document.querySelectorAll("[data-view-jump]").forEach((b) => b.onclick = () => { state.view = b.dataset.viewJump; state.flash = ""; render(); });
+  bindImportCenter();
+  bindDirectorySync();
+  bindIndustrialDiscovery();
   document.querySelectorAll("[data-user-teams]").forEach((inp) => inp.onchange = () => saveUserHandle(Number(inp.dataset.userTeams), "teams_email", inp.value));
   document.querySelectorAll("[data-user-slack]").forEach((inp) => inp.onchange = () => saveUserHandle(Number(inp.dataset.userSlack), "slack_handle", inp.value));
   const msgForm = document.getElementById("teamMessagingForm");
@@ -3219,6 +3254,243 @@ async function testMessaging(provider) {
     state.error = err.message || "Test notification failed.";
   }
   render();
+}
+
+async function apiMultipart(path, formData) {
+  const res = await fetch(path, { method: "POST", body: formData, credentials: "same-origin" });
+  const text = await res.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text }; }
+  if (!res.ok) throw new Error(data.error || res.statusText || "request failed");
+  return data;
+}
+
+function bindImportCenter() {
+  const sel = document.getElementById("importEntitySelect");
+  if (sel) sel.onchange = () => { state.importEntity = sel.value; };
+  const input = document.getElementById("importFileInput");
+  const previewBtn = document.getElementById("importBulkPreviewBtn");
+  const commitBtn = document.getElementById("importBulkCommitBtn");
+  async function runImport(commit) {
+    if (!input || !input.files || !input.files.length) {
+      state.error = "Choose one or more files first.";
+      render();
+      return;
+    }
+    const fd = new FormData();
+    Array.from(input.files).forEach((f) => fd.append("files", f));
+    fd.append("entity", state.importEntity || "people");
+    if (commit) fd.append("commit", "true");
+    try {
+      const res = await apiMultipart("/api/import/bulk", fd);
+      state.error = "";
+      const first = (res.files || [])[0];
+      state.importPreview = first || res;
+      state.flash = commit
+        ? ("Import committed for " + (res.count || 0) + " file(s).")
+        : ("Dry-run ready for " + (res.count || 0) + " file(s). Review create/update/skip/warn counts.");
+      if (commit) await refresh();
+      render();
+    } catch (err) {
+      state.error = err.message || "Import failed";
+      render();
+    }
+  }
+  if (previewBtn) previewBtn.onclick = () => runImport(false);
+  if (commitBtn) commitBtn.onclick = () => runImport(true);
+  if (input) input.onchange = () => { /* wait for dry-run click */ };
+}
+
+function bindDirectorySync() {
+  const sel = document.getElementById("directorySourceSelect");
+  if (sel) sel.onchange = () => { state.directorySource = sel.value; };
+  const demoBtn = document.getElementById("directoryDemoBtn");
+  if (demoBtn) demoBtn.onclick = async () => {
+    try {
+      const src = state.directorySource || "ldap";
+      const res = await api("/api/directory/demo", { method: "POST", body: JSON.stringify({ source: src }) });
+      state.flash = "Pulled " + (res.count || 0) + " demo " + src + " people (offline simulation).";
+      state.error = "";
+      state.directoryPreview = null;
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+  const previewBtn = document.getElementById("directoryPreviewBtn");
+  if (previewBtn) previewBtn.onclick = async () => {
+    try {
+      const src = state.directorySource || "ldap";
+      const prev = await api("/api/directory/sync/preview", { method: "POST", body: JSON.stringify({ source: src, demo: true, deactivate_missing: false }) });
+      state.directoryPreview = prev;
+      state.flash = "Directory dry-run ready.";
+      state.error = "";
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+  const commitBtn = document.getElementById("directoryCommitBtn");
+  if (commitBtn) commitBtn.onclick = async () => {
+    try {
+      const src = state.directorySource || "ldap";
+      const res = await api("/api/directory/sync/commit", { method: "POST", body: JSON.stringify({ source: src, demo: true, deactivate_missing: false }) });
+      state.directoryPreview = res.preview || state.directoryPreview;
+      state.flash = "Master sync applied: +" + ((res.result && res.result.hired) || 0) + " hires, ~" + ((res.result && res.result.updated) || 0) + " updates, -" + ((res.result && res.result.deactivated) || 0) + " deactivated.";
+      state.error = "";
+      await refresh();
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+  const fileInput = document.getElementById("directoryFileInput");
+  if (fileInput) fileInput.onchange = async () => {
+    if (!fileInput.files || !fileInput.files[0]) return;
+    const fd = new FormData();
+    fd.append("file", fileInput.files[0]);
+    fd.append("source", state.directorySource || "import");
+    fd.append("deactivate_missing", "false");
+    try {
+      const prev = await apiMultipart("/api/directory/sync/preview", fd);
+      state.directoryPreview = prev;
+      state.flash = "HR/LDIF dry-run ready.";
+      state.error = "";
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+}
+
+function bindIndustrialDiscovery() {
+  const demoBtn = document.getElementById("industrialDemoBtn");
+  if (demoBtn) demoBtn.onclick = async () => {
+    try {
+      state.industrialScan = await api("/api/industrial/demo-scan", { method: "POST", body: "{}" });
+      state.flash = "Demo Plant Scan ready (" + ((state.industrialScan.devices || []).length) + " devices).";
+      state.error = "";
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+  const importBtn = document.getElementById("industrialImportBtn");
+  if (importBtn) importBtn.onclick = async () => {
+    try {
+      const res = await api("/api/industrial/import", { method: "POST", body: JSON.stringify({ demo: true, devices: (state.industrialScan && state.industrialScan.devices) || [] }) });
+      state.flash = "Imported industrial assets: +" + (res.created || 0) + " new, ~" + (res.updated || 0) + " updated, meters " + (res.meters_created || 0);
+      state.error = "";
+      await refresh();
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+  const tagsBtn = document.getElementById("industrialTagsDemoBtn");
+  if (tagsBtn) tagsBtn.onclick = async () => {
+    try {
+      const res = await api("/api/industrial/tags", { method: "POST", body: JSON.stringify({ demo: true }) });
+      state.flash = "PLC tags imported: " + (res.tags || 0) + " tags / " + (res.meters_created || 0) + " meters.";
+      state.error = "";
+      await refresh();
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+  const probeForm = document.getElementById("industrialProbeForm");
+  if (probeForm) probeForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(probeForm);
+    try {
+      state.industrialScan = await api("/api/industrial/probe", { method: "POST", body: JSON.stringify({ host: fd.get("host"), protocol: fd.get("protocol") }) });
+      state.flash = "Probe complete.";
+      state.error = "";
+      render();
+    } catch (err) { state.error = err.message; render(); }
+  };
+}
+
+function importCenterView() {
+  const entities = ["people","payroll","vendors","assets","parts","locations","work_orders","pm","meters","categories"];
+  const prev = state.importPreview;
+  const preview = prev && prev.preview ? prev.preview : null;
+  return `${panel(t("nav.import", "Import Center"), `<div class="stack import-center" data-testid="import-center">
+    <p class="muted">${esc(t("sections.import_blurb", "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit."))}</p>
+    <div class="toolbar">
+      <label>${esc(t("filters.entity", "Entity"))}
+        <select id="importEntitySelect">${entities.map((e) => `<option value="${e}" ${state.importEntity===e?"selected":""}>${esc(e)}</option>`).join("")}</select>
+      </label>
+      <label class="btn primary import-drop-label">${esc(t("actions.choose_files", "Choose / Drop Files"))}
+        <input id="importFileInput" type="file" multiple accept=".csv,.tsv,.txt,.json,.yaml,.yml,.xml,.xlsx,.vcf,.vcard,.ldif,.pdf,.docx,.doc,.md,.rtf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.dxf,.dwg,.glb,.gltf,.obj,.stl,.l5x,.eds" hidden>
+      </label>
+      <button class="btn" type="button" id="importBulkPreviewBtn">${esc(t("actions.dry_run", "Dry-Run Preview"))}</button>
+      <button class="btn primary" type="button" id="importBulkCommitBtn">${esc(t("actions.commit_import", "Commit Import"))}</button>
+    </div>
+    <div class="toolbar wrap">
+      ${entities.map((e) => `<a class="btn small" href="/api/import/template?entity=${encodeURIComponent(e)}&format=csv">${esc(e)} CSV</a>`).join("")}
+    </div>
+    ${preview ? `<div class="import-preview" data-testid="import-preview">
+      <div class="toolbar"><strong>${esc(preview.entity || "")}</strong>
+        <span class="status-badge ok">+${preview.create_count||0}</span>
+        <span class="status-badge warn">~${preview.update_count||0}</span>
+        <span class="status-badge">skip ${preview.skip_count||0}</span>
+        <span class="status-badge danger">!${preview.warn_count||0}</span>
+      </div>
+      <table class="data-table"><thead><tr><th>#</th><th>Action</th><th>Key</th><th>Message</th></tr></thead>
+      <tbody>${(preview.rows||[]).slice(0,50).map((r)=>`<tr><td>${r.index}</td><td>${esc(r.action)}</td><td>${esc(r.key||"")}</td><td>${esc(r.message||"")}</td></tr>`).join("")}</tbody></table>
+    </div>` : `<p class="muted">${esc(t("sections.import_empty", "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing."))}</p>`}
+  </div>`)}
+  ${panel(t("sections.directory_sync", "Master Directory / HR Sync"), directorySyncPanel())}`;
+}
+
+function directorySyncPanel() {
+  const src = state.directorySource || "ldap";
+  const prev = state.directoryPreview;
+  const sources = [
+    ["ldap","Active Directory / LDAP"],
+    ["entra","Microsoft Entra ID / Graph"],
+    ["slack","Slack Workspace"],
+    ["notion","Notion Workspace"],
+    ["unifi","UniFi Access Users"],
+  ];
+  return `<div class="stack" data-testid="directory-sync">
+    <p class="muted">${esc(t("sections.directory_blurb", "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected."))}</p>
+    <div class="toolbar">
+      <label>Source <select id="directorySourceSelect">${sources.map(([v,l])=>`<option value="${v}" ${src===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>
+      <button class="btn primary" type="button" id="directoryDemoBtn">${esc(t("actions.demo_directory", "Demo / Offline Pull"))}</button>
+      <button class="btn" type="button" id="directoryPreviewBtn">${esc(t("actions.sync_preview", "Dry-Run Diff"))}</button>
+      <button class="btn primary" type="button" id="directoryCommitBtn">${esc(t("actions.sync_commit", "Sync as Master"))}</button>
+      <label class="btn">${esc(t("actions.upload_hr", "Upload HR/LDIF"))}<input id="directoryFileInput" type="file" accept=".csv,.xlsx,.json,.yaml,.yml,.ldif,.vcf" hidden></label>
+    </div>
+    ${prev ? `<div class="directory-preview" data-testid="directory-preview">
+      <div class="toolbar">
+        <span class="status-badge ok">+ New Hires ${prev.hire_count||0}</span>
+        <span class="status-badge warn">~ Updated ${prev.update_count||0}</span>
+        <span class="status-badge danger">- Deactivated ${prev.deactivate_count||0}</span>
+        <span class="status-badge">Protected Admins ${prev.protected_count||0}</span>
+      </div>
+      <table class="data-table"><thead><tr><th>Action</th><th>Person</th><th>Matched</th><th>Message</th></tr></thead>
+      <tbody>${[]
+        .concat((prev.hires||[]).map((d)=>({...d,_k:"hire"})))
+        .concat((prev.updates||[]).map((d)=>({...d,_k:"update"})))
+        .concat((prev.deactivations||[]).map((d)=>({...d,_k:"deactivate"})))
+        .concat((prev.protected_admins||[]).map((d)=>({...d,_k:"protect"})))
+        .slice(0,40)
+        .map((d)=>`<tr><td>${esc(d.action||d._k)}</td><td>${esc((d.person&& (d.person.display_name||d.person.username||d.person.email))||"")}</td><td>${esc(d.matched||"")}</td><td>${esc(d.message||"")}</td></tr>`).join("")}</tbody></table>
+    </div>` : `<p class="muted">Run Demo Pull then Dry-Run Diff to preview hires, updates, and safe deactivations.</p>`}
+  </div>`;
+}
+
+function industrialDiscoveryView() {
+  const scan = state.industrialScan;
+  return `${panel(t("nav.industrial", "Industrial & Legacy Discovery"), `<div class="stack" data-testid="industrial-discovery">
+    <p class="muted">${esc(t("sections.industrial_blurb", "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."))}</p>
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="industrialDemoBtn">${esc(t("actions.demo_plant", "Demo Plant Scan"))}</button>
+      ${scan && scan.devices && scan.devices.length ? `<button class="btn primary" type="button" id="industrialImportBtn">${esc(t("actions.import_plant", "Import Discovered Assets"))} (${scan.devices.length})</button>` : ""}
+      <button class="btn" type="button" id="industrialTagsDemoBtn">${esc(t("actions.demo_tags", "Import Demo PLC Tags"))}</button>
+    </div>
+    <form id="industrialProbeForm" class="toolbar">
+      <input name="host" placeholder="10.20.1.10" required>
+      <select name="protocol">
+        <option value="modbus_tcp">Modbus TCP</option>
+        <option value="opcua">OPC-UA</option>
+        <option value="snmp">SNMP</option>
+        <option value="bacnet">BACnet/IP</option>
+      </select>
+      <button class="btn" type="submit">${esc(t("actions.probe", "Probe"))}</button>
+    </form>
+    ${scan ? `<table class="data-table"><thead><tr><th>Name</th><th>Protocol</th><th>IP</th><th>Class</th><th>Online</th></tr></thead>
+      <tbody>${(scan.devices||[]).map((d)=>`<tr><td>${esc(d.name)}</td><td>${esc(d.protocol)}</td><td>${esc(d.ip||"")}</td><td>${esc(d.equipment_class||d.kind||"")}</td><td>${d.online?"✓":"—"}</td></tr>`).join("")}</tbody></table>` : ""}
+  </div>`)}`;
 }
 
 function unifiPanel() {

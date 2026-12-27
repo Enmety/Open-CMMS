@@ -24,7 +24,9 @@
     "files": "File",
     "unifi": "Rilevamento UniFi",
     "messaging": "Messaggistica team",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "import": "Centro Import",
+    "industrial": "Discovery Industriale"
   },
   "top": {
     "theme": "Tema",
@@ -65,7 +67,19 @@
     "got_it": "Capito!",
     "new_wo": "+ Ordine di lavoro",
     "decline": "Rifiuta",
-    "submit_request": "Invia richiesta"
+    "submit_request": "Invia richiesta",
+    "open_import": "⬇ Importa",
+    "choose_files": "Scegli / Trascina",
+    "dry_run": "Anteprima",
+    "commit_import": "Conferma import",
+    "demo_directory": "Demo / Offline",
+    "sync_preview": "Diff di prova",
+    "sync_commit": "Sync Master",
+    "upload_hr": "Carica HR/LDIF",
+    "demo_plant": "Scan Impianto Demo",
+    "import_plant": "Importa asset",
+    "demo_tags": "Tag PLC demo",
+    "probe": "Sonda"
   },
   "sections": {
     "assets_tree": "Edificio → Stanza → Attrezzatura → Componenti",
@@ -82,7 +96,12 @@
     "trends": "Andamento",
     "failing": "Guasti",
     "burn": "Consumo",
-    "life": "Durata"
+    "life": "Durata",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Sync Directory / HR",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "Tutti",
@@ -96,7 +115,8 @@
     "medium": "Media",
     "high": "Alta",
     "critical": "Critica",
-    "on_hold": "In sospeso"
+    "on_hold": "In sospeso",
+    "entity": "Entità"
   },
   "status": {
     "operational": "Operativo",
@@ -205,7 +225,9 @@
     "gear_no_pm": "Nessuna PM",
     "gear_wo_preview": "Ordine · Anteprima Bene",
     "gear_linked_asset": "Bene Collegato",
-    "gear_priority": "Priorità"
+    "gear_priority": "Priorità",
+    "nav_import": "Import universale e sync directory.",
+    "nav_industrial": "Discovery industriale e legacy."
   },
   "views": {
     "list": "Vista elenco",

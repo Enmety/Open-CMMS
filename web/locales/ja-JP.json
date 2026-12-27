@@ -24,7 +24,9 @@
     "files": "ファイル",
     "unifi": "UniFi 検出",
     "messaging": "チーム連絡",
-    "settings": "設定"
+    "settings": "設定",
+    "import": "インポートセンター",
+    "industrial": "産業機器ディスカバリ"
   },
   "top": {
     "theme": "テーマ",
@@ -65,7 +67,19 @@
     "got_it": "わかりました",
     "new_wo": "+ 作業指示",
     "decline": "却下",
-    "submit_request": "依頼を送信"
+    "submit_request": "依頼を送信",
+    "open_import": "⬇ インポート",
+    "choose_files": "ファイル選択",
+    "dry_run": "ドライラン",
+    "commit_import": "インポート確定",
+    "demo_directory": "デモ / オフライン",
+    "sync_preview": "差分プレビュー",
+    "sync_commit": "マスター同期",
+    "upload_hr": "HR/LDIFアップロード",
+    "demo_plant": "デモ工場スキャン",
+    "import_plant": "資産をインポート",
+    "demo_tags": "デモPLCタグ",
+    "probe": "プローブ"
   },
   "sections": {
     "assets_tree": "建物 → 部屋 → 設備 → 部品",
@@ -82,7 +96,12 @@
     "trends": "推移",
     "failing": "故障",
     "burn": "消費率",
-    "life": "寿命比較"
+    "life": "寿命比較",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "ディレクトリ/HR同期",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "すべて",
@@ -96,7 +115,8 @@
     "medium": "中",
     "high": "高",
     "critical": "最重要",
-    "on_hold": "保留"
+    "on_hold": "保留",
+    "entity": "種別"
   },
   "status": {
     "operational": "稼働中",
@@ -205,7 +225,9 @@
     "gear_no_pm": "定期点検なし",
     "gear_wo_preview": "作業指示 · 設備プレビュー",
     "gear_linked_asset": "対象設備",
-    "gear_priority": "優先度"
+    "gear_priority": "優先度",
+    "nav_import": "ユニバーサルインポートとディレクトリ同期。",
+    "nav_industrial": "産業・レガシー機器の検出。"
   },
   "views": {
     "list": "リスト表示",

@@ -24,7 +24,9 @@
     "files": "الملفات",
     "unifi": "اكتشاف UniFi",
     "messaging": "مراسلة الفريق",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "import": "مركز الاستيراد",
+    "industrial": "اكتشاف صناعي"
   },
   "top": {
     "theme": "المظهر",
@@ -65,7 +67,19 @@
     "got_it": "فهمت!",
     "new_wo": "+ أمر عمل",
     "decline": "رفض",
-    "submit_request": "إرسال الطلب"
+    "submit_request": "إرسال الطلب",
+    "open_import": "⬇ استيراد",
+    "choose_files": "اختر / أفلت ملفات",
+    "dry_run": "معاينة تجريبية",
+    "commit_import": "تأكيد الاستيراد",
+    "demo_directory": "تجريبي / دون اتصال",
+    "sync_preview": "معاينة الفروقات",
+    "sync_commit": "مزامنة رئيسية",
+    "upload_hr": "رفع HR/LDIF",
+    "demo_plant": "مسح مصنع تجريبي",
+    "import_plant": "استيراد الأصول",
+    "demo_tags": "وسوم PLC تجريبية",
+    "probe": "فحص"
   },
   "sections": {
     "assets_tree": "المبنى ← الغرفة ← المعدات ← المكونات",
@@ -82,7 +96,12 @@
     "trends": "الاتجاهات",
     "failing": "الأعطال",
     "burn": "الاستهلاك",
-    "life": "العمر الافتراضي"
+    "life": "العمر الافتراضي",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "مزامنة الدليل / الموارد البشرية",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "الكل",
@@ -96,7 +115,8 @@
     "medium": "متوسطة",
     "high": "عالية",
     "critical": "حرجة",
-    "on_hold": "معلّق"
+    "on_hold": "معلّق",
+    "entity": "الكيان"
   },
   "status": {
     "operational": "يعمل",
@@ -205,7 +225,9 @@
     "gear_no_pm": "لا توجد صيانات",
     "gear_wo_preview": "أمر عمل · معاينة الأصل",
     "gear_linked_asset": "الأصل المرتبط",
-    "gear_priority": "الأولوية"
+    "gear_priority": "الأولوية",
+    "nav_import": "استيراد شامل ومزامنة الدليل.",
+    "nav_industrial": "اكتشاف صناعي وتراثي."
   },
   "views": {
     "list": "عرض القائمة",

@@ -24,7 +24,9 @@
     "files": "Bestanden",
     "unifi": "UniFi-detectie",
     "messaging": "Teamberichten",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "import": "Importcentrum",
+    "industrial": "Industriële Discovery"
   },
   "top": {
     "theme": "Thema",
@@ -65,7 +67,19 @@
     "got_it": "Begrepen!",
     "new_wo": "+ Werkorder",
     "decline": "Afwijzen",
-    "submit_request": "Aanvraag indienen"
+    "submit_request": "Aanvraag indienen",
+    "open_import": "⬇ Importeren",
+    "choose_files": "Kies / Sleep bestanden",
+    "dry_run": "Proefrun",
+    "commit_import": "Import bevestigen",
+    "demo_directory": "Demo / Offline",
+    "sync_preview": "Diff-voorbeeld",
+    "sync_commit": "Sync als Master",
+    "upload_hr": "HR/LDIF uploaden",
+    "demo_plant": "Demo Plant Scan",
+    "import_plant": "Assets importeren",
+    "demo_tags": "Demo PLC-tags",
+    "probe": "Probe"
   },
   "sections": {
     "assets_tree": "Gebouw → Ruimte → Apparaat → Onderdelen",
@@ -82,7 +96,12 @@
     "trends": "Trends",
     "failing": "Storingen",
     "burn": "Verbruik",
-    "life": "Levensduur"
+    "life": "Levensduur",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Directory-/HR-sync",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "Alle",
@@ -96,7 +115,8 @@
     "medium": "Middel",
     "high": "Hoog",
     "critical": "Kritiek",
-    "on_hold": "In de wacht"
+    "on_hold": "In de wacht",
+    "entity": "Entiteit"
   },
   "status": {
     "operational": "Operationeel",
@@ -205,7 +225,9 @@
     "gear_no_pm": "Geen PM's",
     "gear_wo_preview": "Order · Apparaatvoorbeeld",
     "gear_linked_asset": "Gekoppeld apparaat",
-    "gear_priority": "Prioriteit"
+    "gear_priority": "Prioriteit",
+    "nav_import": "Universele import en directory-sync.",
+    "nav_industrial": "Industriële en legacy discovery."
   },
   "views": {
     "list": "Lijstweergave",

@@ -24,7 +24,9 @@
     "files": "Pliki",
     "unifi": "Wykrywanie UniFi",
     "messaging": "Komunikacja zespołu",
-    "settings": "Ustawienia"
+    "settings": "Ustawienia",
+    "import": "Centrum importu",
+    "industrial": "Odkrywanie przemysłowe"
   },
   "top": {
     "theme": "Motyw",
@@ -65,7 +67,19 @@
     "got_it": "Rozumiem!",
     "new_wo": "+ Zlecenie",
     "decline": "Odrzuć",
-    "submit_request": "Wyślij wniosek"
+    "submit_request": "Wyślij wniosek",
+    "open_import": "⬇ Import",
+    "choose_files": "Wybierz / Upuść",
+    "dry_run": "Podgląd próbny",
+    "commit_import": "Zatwierdź import",
+    "demo_directory": "Demo / Offline",
+    "sync_preview": "Podgląd diff",
+    "sync_commit": "Sync Master",
+    "upload_hr": "Prześlij HR/LDIF",
+    "demo_plant": "Skan demo zakładu",
+    "import_plant": "Importuj aktywa",
+    "demo_tags": "Demo tagi PLC",
+    "probe": "Sonda"
   },
   "sections": {
     "assets_tree": "Budynek → Pomieszczenie → Sprzęt → Podzespoły",
@@ -82,7 +96,12 @@
     "trends": "Trendy",
     "failing": "Awarie",
     "burn": "Zużycie",
-    "life": "Żywotność"
+    "life": "Żywotność",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Sync katalogu / HR",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "Wszystkie",
@@ -96,7 +115,8 @@
     "medium": "Średni",
     "high": "Wysoki",
     "critical": "Krytyczny",
-    "on_hold": "Wstrzymane"
+    "on_hold": "Wstrzymane",
+    "entity": "Encja"
   },
   "status": {
     "operational": "Sprawny",
@@ -205,7 +225,9 @@
     "gear_no_pm": "Brak PM",
     "gear_wo_preview": "Zlecenie · Podgląd zasobu",
     "gear_linked_asset": "Powiązany zasób",
-    "gear_priority": "Priorytet"
+    "gear_priority": "Priorytet",
+    "nav_import": "Uniwersalny import i sync katalogu.",
+    "nav_industrial": "Odkrywanie przemysłowe i legacy."
   },
   "views": {
     "list": "Widok listy",

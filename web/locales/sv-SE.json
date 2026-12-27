@@ -24,7 +24,9 @@
     "files": "Filer",
     "unifi": "UniFi-upptäckt",
     "messaging": "Teammeddelanden",
-    "settings": "Inställningar"
+    "settings": "Inställningar",
+    "import": "Importcenter",
+    "industrial": "Industriupptäckt"
   },
   "top": {
     "theme": "Tema",
@@ -65,7 +67,19 @@
     "got_it": "Uppfattat!",
     "new_wo": "+ Arbetsorder",
     "decline": "Avvisa",
-    "submit_request": "Skicka förfrågan"
+    "submit_request": "Skicka förfrågan",
+    "open_import": "⬇ Importera",
+    "choose_files": "Välj / Släpp filer",
+    "dry_run": "Torrkörning",
+    "commit_import": "Bekräfta import",
+    "demo_directory": "Demo / Offline",
+    "sync_preview": "Diff-förhandsvisning",
+    "sync_commit": "Synka som Master",
+    "upload_hr": "Ladda upp HR/LDIF",
+    "demo_plant": "Demo fabriks-scan",
+    "import_plant": "Importera tillgångar",
+    "demo_tags": "Demo PLC-taggar",
+    "probe": "Sonda"
   },
   "sections": {
     "assets_tree": "Byggnad → Rum → Utrustning → Delar",
@@ -82,7 +96,12 @@
     "trends": "Trender",
     "failing": "Fel",
     "burn": "Förbrukning",
-    "life": "Livslängd"
+    "life": "Livslängd",
+    "import_blurb": "1-button bulk import for CSV, TSV, JSON, YAML, XML, XLSX, vCard, LDIF, SOPs, manuals, pictures, floorplans, and PLC files. Files auto-sort into Imports/ folders with dry-run preview before commit.",
+    "import_empty": "Drop vendor lists, payroll/HR rosters, directories, assets, parts, or SOPs — then dry-run before committing.",
+    "directory_sync": "Katalog-/HR-synk",
+    "directory_blurb": "1-button hire/fire sync from AD/LDAP, Entra, Slack, Notion, UniFi Access, SCIM, or a master HR file. Dry-run first. Terminations deactivate login — never hard-delete. Last Admin is protected.",
+    "industrial_blurb": "Probe Modbus TCP (502), OPC-UA (4840), SNMP v1/v2c (161), and BACnet/IP (47808). Import PLC L5X/EDS/CSV tags. Demo Plant Scan simulates Allen-Bradley PLC, Modbus VFDs, BACnet AHUs, and SNMP UPS."
   },
   "filters": {
     "all": "Alla",
@@ -96,7 +115,8 @@
     "medium": "Medel",
     "high": "Hög",
     "critical": "Kritisk",
-    "on_hold": "Pausad"
+    "on_hold": "Pausad",
+    "entity": "Entitet"
   },
   "status": {
     "operational": "I drift",
@@ -205,7 +225,9 @@
     "gear_no_pm": "Inga PM",
     "gear_wo_preview": "Arbetsorder · Förhandsvisning",
     "gear_linked_asset": "Kopplad tillgång",
-    "gear_priority": "Prioritet"
+    "gear_priority": "Prioritet",
+    "nav_import": "Universell import och katalogsynk.",
+    "nav_industrial": "Industri- och legacy-upptäckt."
   },
   "views": {
     "list": "Listvy",

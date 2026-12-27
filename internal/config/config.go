@@ -16,14 +16,23 @@ type FileConfig struct {
 	DefaultLanguage  string   `json:"default_language,omitempty"`
 }
 
-// ImportsLayout describes the single clean Imports folder and its 4 subfolders.
+// ImportsLayout describes the Imports folder and organized subfolders used by
+// the Universal Import Center (People, Vendors, Payroll, Assets, Parts,
+// Locations, SOPs, Manuals, Pictures, Floorplans, PLC).
 type ImportsLayout struct {
 	DataDir    string `json:"data_dir"`
 	ImportsDir string `json:"imports_dir"`
+	People     string `json:"people"`
+	Vendors    string `json:"vendors"`
+	Payroll    string `json:"payroll"`
 	Assets     string `json:"assets"`
+	Parts      string `json:"parts"`
+	Locations  string `json:"locations"`
+	SOPs       string `json:"sops"`
 	Pictures   string `json:"pictures"`
 	Floorplans string `json:"floorplans"`
 	Manuals    string `json:"manuals"`
+	PLC        string `json:"plc"`
 }
 
 // LoadNearExecutable looks for config.json beside the running binary, then CWD.
@@ -82,8 +91,14 @@ func ResolveImportsDir(flagVal string, flagSet bool, dataDir string, fileCfg Fil
 	return filepath.Join(dataDir, "Imports")
 }
 
-// EnsureImportsLayout creates the Imports folder and its 4 standard subfolders
-// (Assets, Pictures, Floorplans, Manuals) and returns their absolute paths.
+// ImportSubfolders lists the organized Imports subfolder names.
+var ImportSubfolders = []string{
+	"People", "Vendors", "Payroll", "Assets", "Parts", "Locations",
+	"SOPs", "Manuals", "Pictures", "Floorplans", "PLC",
+}
+
+// EnsureImportsLayout creates the Imports folder and its organized subfolders
+// and returns their absolute paths.
 func EnsureImportsLayout(dataDir, importsDir string) (ImportsLayout, error) {
 	if strings.TrimSpace(dataDir) == "" {
 		dataDir = "./data"
@@ -102,15 +117,44 @@ func EnsureImportsLayout(dataDir, importsDir string) (ImportsLayout, error) {
 	layout := ImportsLayout{
 		DataDir:    absData,
 		ImportsDir: absImports,
+		People:     filepath.Join(absImports, "People"),
+		Vendors:    filepath.Join(absImports, "Vendors"),
+		Payroll:    filepath.Join(absImports, "Payroll"),
 		Assets:     filepath.Join(absImports, "Assets"),
+		Parts:      filepath.Join(absImports, "Parts"),
+		Locations:  filepath.Join(absImports, "Locations"),
+		SOPs:       filepath.Join(absImports, "SOPs"),
 		Pictures:   filepath.Join(absImports, "Pictures"),
 		Floorplans: filepath.Join(absImports, "Floorplans"),
 		Manuals:    filepath.Join(absImports, "Manuals"),
+		PLC:        filepath.Join(absImports, "PLC"),
 	}
-	for _, dir := range []string{absData, layout.ImportsDir, layout.Assets, layout.Pictures, layout.Floorplans, layout.Manuals} {
+	dirs := []string{absData, layout.ImportsDir}
+	dirs = append(dirs,
+		layout.People, layout.Vendors, layout.Payroll, layout.Assets, layout.Parts, layout.Locations,
+		layout.SOPs, layout.Manuals, layout.Pictures, layout.Floorplans, layout.PLC,
+	)
+	for _, dir := range dirs {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return layout, err
 		}
 	}
 	return layout, nil
+}
+
+// SubfolderMap returns a name→path map of Imports subfolders.
+func (l ImportsLayout) SubfolderMap() map[string]string {
+	return map[string]string{
+		"people":     l.People,
+		"vendors":    l.Vendors,
+		"payroll":    l.Payroll,
+		"assets":     l.Assets,
+		"parts":      l.Parts,
+		"locations":  l.Locations,
+		"sops":       l.SOPs,
+		"manuals":    l.Manuals,
+		"pictures":   l.Pictures,
+		"floorplans": l.Floorplans,
+		"plc":        l.PLC,
+	}
 }
