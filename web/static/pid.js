@@ -138,6 +138,10 @@
     if (!host) return;
     host.innerHTML = innerHtml();
     bindEvents(host);
+    if (window.CMMSLOTO) {
+      host.insertAdjacentHTML("beforeend", window.CMMSLOTO.renderSection());
+      window.CMMSLOTO.bindSection(host);
+    }
   }
 
   function innerHtml() {
@@ -287,6 +291,7 @@
           <button type="button" class="btn small ${local.placeMode ? "primary" : ""}" id="pidTogglePlace">${esc(local.placeMode ? tr("pid.placing_active", "Click Diagram to Place…") : tr("pid.place_valve", "+ Place Valve"))}</button>
           <button type="button" class="btn small" id="pidDeleteDiagram">${esc(tr("actions.delete", "Delete"))}</button>
         ` : ""}
+        ${window.CMMSLOTO ? window.CMMSLOTO.toolbarHtml(d ? d.id : null, manage) : ""}
         <div class="pid-zoom-group">
           <button type="button" class="btn small" id="pidZoomOut">−</button>
           <span class="muted">${Math.round(local.zoom * 100)}%</span>
@@ -436,6 +441,19 @@
   }
 
   function bindEvents(host) {
+    if (window.CMMSLOTO) window.CMMSLOTO.bindToolbar(host, {
+      imported: async (res, msg) => {
+        local.error = "";
+        local.flash = msg;
+        local.selectedCompId = null;
+        local.compDetail = null;
+        local.activeDiagramId = res.diagram_id;
+        await loadDiagrams(true);
+        if (window.CMMSLOTO) await window.CMMSLOTO.load();
+        rerender();
+      },
+      failed: (m) => { local.flash = ""; local.error = m; rerender(); },
+    });
     const sel = host.querySelector("#pidDiagramSel");
     if (sel) sel.onchange = async () => {
       local.error = ""; local.flash = "";
@@ -767,6 +785,13 @@
   }
 
   window.CMMSPID = {
+    rerender: function () { rerender(); },
+    activeComponents: function () {
+      return local.diagramDetail ? (local.diagramDetail.components || []) : [];
+    },
+    activeDiagramName: function () {
+      return local.diagramDetail && local.diagramDetail.diagram ? local.diagramDetail.diagram.name : "";
+    },
     renderView: function () {
       return '<div id="pidRoot" class="stack"><div class="panel"><p class="muted">' + esc(tr("pid.loading", "Loading P&ID diagrams…")) + '</p></div></div>';
     },
@@ -775,6 +800,9 @@
         await loadDiagrams(true);
       } catch (e) {
         local.error = e.message;
+      }
+      if (window.CMMSLOTO) {
+        try { await window.CMMSLOTO.load(); } catch (e) { local.error = e.message; }
       }
       rerender();
     },
@@ -792,9 +820,10 @@
       const map = (app.state && app.state.pidWorkOrderLinks) || {};
       const items = map[woId] || map[String(woId)] || [];
       if (!items.length) return "";
-      return '<div class="pid-wo-badges">' + items.map((c) =>
+      const valves = !items.length ? "" : '<div class="pid-wo-badges">' + items.map((c) =>
         `<button type="button" class="pid-wo-badge pid-st-${esc(c.recorded_state)}" data-open-pid-diagram="${c.diagram_id}" data-open-pid-comp="${c.component_id}" title="${esc(c.diagram_name + " — " + c.name + " (" + stateLabel(c.recorded_state) + ")")}">⋈ ${esc(c.tag)}</button>`
       ).join("") + "</div>";
+      return valves + (window.CMMSLOTO ? window.CMMSLOTO.woBadgesHtml(woId) : "");
     },
   };
 })();

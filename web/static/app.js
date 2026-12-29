@@ -102,7 +102,7 @@ const state = {
   chart: null, burnChartObj: null, campusMap: null,
   campusCam: { yaw: 0.7, zoom: 1, rotate: true, building: null, floor: "Roof" },
   appVersion: "", importPreview: null, importEntity: "people", directoryPreview: null,
-  directorySource: "ldap", directorySettings: null, pidWorkOrderLinks: {},
+  directorySource: "ldap", directorySettings: null, pidWorkOrderLinks: {}, lotoWorkOrderLinks: {},
 };
 
 const NAV_ITEMS = [
@@ -338,6 +338,7 @@ async function refresh() {
   } catch { /* version badge optional */ }
   try { state.directorySettings = await api("/api/directory/settings"); } catch {}
   try { state.pidWorkOrderLinks = await api("/api/pid/work-order-links"); } catch { state.pidWorkOrderLinks = {}; }
+  try { state.lotoWorkOrderLinks = await api("/api/loto/work-order-links"); } catch { state.lotoWorkOrderLinks = {}; }
   if (!assets.length) state.selectedAsset = null;
   else if (!assets.find((a) => a.id === state.selectedAsset)) state.selectedAsset = assets[0].id;
   if (state.campusCam.building && !(campus.buildings || []).some((b) => b.name === state.campusCam.building)) {

@@ -1889,3 +1889,25 @@ html[data-theme="glass"] .modal.pw-modal {
 .pid-log-photos img { width:68px; height:68px; object-fit:cover; border-radius:6px; border:1px solid rgba(148,163,184,0.35); }
 .pid-wo-badges { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
 .pid-wo-badge { border:none; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:700; cursor:pointer; }
+
+/* Manual LOTO record lists (v1.5.0) */
+.loto-section { display:flex; flex-direction:column; gap:10px; }
+.loto-banner { background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.45); }
+.loto-head h3 { margin:0; margin-right:auto; }
+.loto-layout { display:grid; grid-template-columns:minmax(220px, 1fr) minmax(0, 2fr); gap:16px; align-items:start; }
+@media (max-width: 980px) { .loto-layout { grid-template-columns:1fr; } }
+.loto-list { display:flex; flex-direction:column; gap:6px; }
+.loto-list-row { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; padding:8px 10px; border-radius:8px; border:1px solid rgba(148,163,184,0.35); background:transparent; cursor:pointer; color:inherit; }
+.loto-list-row.active { border-color:rgba(245,158,11,0.8); }
+.loto-detail { display:flex; flex-direction:column; gap:8px; }
+.loto-detail-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.loto-detail-head h4 { margin:0; margin-right:auto; }
+.loto-points { display:flex; flex-direction:column; gap:8px; }
+.loto-point { border:1px solid rgba(148,163,184,0.3); border-radius:8px; padding:8px 10px; }
+.loto-point-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.loto-point-meta { font-size:12px; }
+.loto-pill { border-radius:999px; padding:1px 8px; font-size:11px; font-weight:700; }
+.loto-unlocked { background:rgba(34,197,94,0.18); }
+.loto-locked { background:rgba(239,68,68,0.2); }
+.loto-verified_zero_energy { background:rgba(168,85,247,0.22); }
+.loto-wo-badge { background:rgba(245,158,11,0.25); }
