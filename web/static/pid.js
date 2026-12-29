@@ -819,7 +819,6 @@
       const app = getApp();
       const map = (app.state && app.state.pidWorkOrderLinks) || {};
       const items = map[woId] || map[String(woId)] || [];
-      if (!items.length) return "";
       const valves = !items.length ? "" : '<div class="pid-wo-badges">' + items.map((c) =>
         `<button type="button" class="pid-wo-badge pid-st-${esc(c.recorded_state)}" data-open-pid-diagram="${c.diagram_id}" data-open-pid-comp="${c.component_id}" title="${esc(c.diagram_name + " — " + c.name + " (" + stateLabel(c.recorded_state) + ")")}">⋈ ${esc(c.tag)}</button>`
       ).join("") + "</div>";

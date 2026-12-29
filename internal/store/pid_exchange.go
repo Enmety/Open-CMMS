@@ -298,6 +298,9 @@ func (s *Store) ImportPIDDiagram(in PIDExport, importedBy string) (PIDImportResu
 					state = models.LOTOStateUnlocked
 				}
 				label := strings.TrimSpace(p.Label)
+				if compID == nil && tag != "" {
+					res.Warnings = append(res.Warnings, fmt.Sprintf("LOTO list %q: tag %q does not match any component on this diagram; imported as a free-text point.", ll.Title, tag))
+				}
 				if compID == nil && label == "" && tag == "" {
 					res.Warnings = append(res.Warnings, fmt.Sprintf("LOTO list %q: skipped an empty point", ll.Title))
 					continue

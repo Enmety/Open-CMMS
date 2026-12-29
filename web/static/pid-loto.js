@@ -345,7 +345,7 @@
       try {
         const res = await reqJSON("/api/pid/import", { method: "POST", body: fd });
         let msg = tr("pid.imported_flash", "P&ID imported as a new diagram.") + ` (${res.components} ${tr("pid.components_count", "components")})`;
-        if (res.warnings && res.warnings.length) msg += " " + res.warnings.join(" ");
+        if (res.warnings && res.warnings.length) msg += " " + tr("pid.import_warnings", "Warnings:") + " " + res.warnings.join(" ");
         if (hooks && hooks.imported) await hooks.imported(res, msg);
       } catch (e) {
         if (hooks && hooks.failed) hooks.failed(e.message);

@@ -72,3 +72,14 @@
 15. **Export/import:** click **Export JSON** -> a `<diagram>.open-cmms-pid.json` file downloads. Click **Import JSON** and choose it. A new diagram appears with the same tags, recorded states, and LOTO points.
 16. **QA fixes:** `POST /api/pid/diagrams/{id}/components` with `asset_id` 999999 -> 400 `asset 999999 not found`. State log with `photo_ids: [999999]` -> 400 `photo 999999 not found`, no new log. `PUT /api/pid/diagrams/{id}` with only `canvas_json` -> area, description, and location unchanged. `POST` component without `x`/`y` -> `x` 50, `y` 50.
 17. **Upgrade from first v1.5.0 build:** start the new exe on a copy of data made by the first v1.5.0 build that has duplicate tags. It starts, and later duplicates show a `-2` suffix.
+
+## QA fixes (second v1.5.0 build)
+The previous build ed6e4917...3d1d is also kept in a superseded-<timestamp> folder in Releases/v1.5.0.
+
+- **B1:** the Work Orders table now shows the LOTO list badge for every work order linked to a LOTO list, including work orders with no valve link. Clicking the badge opens the list. A work order linked to both a valve and a LOTO list shows both badges.
+- **O4:** when an imported LOTO point has a tag that matches no component on the diagram, the point is still imported as a free-text point. The import result adds a warning naming the LOTO list and the unknown tag, and the P&ID view shows that warning. Free-text points without a tag import without a warning.
+- Test: TestPIDImportWarnsOnUnknownLOTOTag.
+
+## QA Reproduction Steps (second update)
+18. **LOTO badge without a valve:** link a LOTO list to a work order that has no valve link. Open **Work Orders** and confirm the LOTO badge appears; click it and confirm the list opens. Then link a valve to the same work order and confirm both badges appear and both jumps work. A work order with neither link shows no badges.
+19. **Unknown LOTO tag on import:** export a diagram that includes a LOTO list, add a LOTO point with tag QQ-404, an empty label, and lock state locked to that list, and import the file in the P&ID view. The diagram imports, the P&ID view shows a warning naming QQ-404, and the imported LOTO list contains QQ-404 as a free-text point.
