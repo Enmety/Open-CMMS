@@ -102,7 +102,7 @@ const state = {
   chart: null, burnChartObj: null, campusMap: null,
   campusCam: { yaw: 0.7, zoom: 1, rotate: true, building: null, floor: "Roof" },
   appVersion: "", importPreview: null, importEntity: "people", directoryPreview: null,
-  directorySource: "ldap", directorySettings: null,
+  directorySource: "ldap", directorySettings: null, pidWorkOrderLinks: {}, lotoWorkOrderLinks: {},
 };
 
 const NAV_ITEMS = [
@@ -112,6 +112,7 @@ const NAV_ITEMS = [
   { id: "requests", labelKey: "nav.requests", fallback: "Requests", tip: "tips.nav_work", badge: "req" },
   { id: "assets", labelKey: "nav.assets", fallback: "Assets", tip: "tips.nav_assets" },
   { id: "locations", labelKey: "nav.locations", fallback: "Locations", tip: "tips.nav_assets" },
+  { id: "pid", labelKey: "nav.pid", fallback: "P&ID Diagrams", tip: "tips.nav_pid" },
   { id: "parts", labelKey: "nav.parts", fallback: "Parts / Inventory", tip: "tips.nav_work" },
   { id: "meters", labelKey: "nav.meters", fallback: "Meters", tip: "tips.nav_assets" },
   { id: "people", labelKey: "nav.people", fallback: "People & Teams", tip: "tips.nav_team" },
@@ -336,6 +337,8 @@ async function refresh() {
     state.appVersion = ver.version || "";
   } catch { /* version badge optional */ }
   try { state.directorySettings = await api("/api/directory/settings"); } catch {}
+  try { state.pidWorkOrderLinks = await api("/api/pid/work-order-links"); } catch { state.pidWorkOrderLinks = {}; }
+  try { state.lotoWorkOrderLinks = await api("/api/loto/work-order-links"); } catch { state.lotoWorkOrderLinks = {}; }
   if (!assets.length) state.selectedAsset = null;
   else if (!assets.find((a) => a.id === state.selectedAsset)) state.selectedAsset = assets[0].id;
   if (state.campusCam.building && !(campus.buildings || []).some((b) => b.name === state.campusCam.building)) {
@@ -376,6 +379,7 @@ function navIcon(id) {
     requests: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     assets: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     locations: '<path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    pid: '<path d="M3 12h5l4-4 4 4h5"/><path d="M8 8v8M16 8v8"/><circle cx="12" cy="12" r="2"/>',
     parts: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>',
     meters: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>',
     people: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -501,6 +505,8 @@ function render() {
   mountCharts();
   mountCampus();
   mountGrid();
+  window.__CMMS_APP__ = { state, refresh, render };
+  if (state.view === "pid" && window.CMMSPID) window.CMMSPID.mount();
   highlightTour();
 }
 
@@ -510,6 +516,7 @@ function navBtn(id, label) {
 function viewBody() {
   if (state.view === "assets") return assetsPanelView();
   if (state.view === "locations") return locationsPanelView();
+  if (state.view === "pid") return window.CMMSPID ? window.CMMSPID.renderView() : "";
   if (state.view === "work") return workOrdersPanelView();
   if (state.view === "pm") return pmPanelView();
   if (state.view === "people" || state.view === "team") return teamView();
@@ -883,7 +890,7 @@ function woListTable() {
     <tbody>${pageRows.map((w) => `<tr data-wo-tip="${w.id}" data-wo-row="${w.id}"${state.highlightWOId === w.id ? ' class="wo-highlight"' : ""}>
       <td class="mono">${esc(w.number || w.id)}</td>
       <td>${statusDot(w.status)}</td>
-      <td><strong>${esc(w.title)}</strong></td>
+      <td><strong>${esc(w.title)}</strong>${window.CMMSPID ? window.CMMSPID.woBadgesHtml(w.id) : ""}</td>
       <td>${prioPill(w.priority)}</td>
       <td class="worker-cell">${w.assignee_id ? avatarHtml(w.assignee_id) : '<span class="muted">—</span>'}<span>${esc(assigneeName(w.assignee_id))}</span></td>
       <td>${esc(locName(w.location_id))}</td>
@@ -1481,6 +1488,7 @@ function bindShell() {
   const openImportCenterBtn = document.getElementById("openImportCenterBtn");
   if (openImportCenterBtn) openImportCenterBtn.onclick = () => { state.view = "import"; state.sidebarOpen = false; render(); };
   document.querySelectorAll("[data-view-jump]").forEach((b) => b.onclick = () => { state.view = b.dataset.viewJump; state.flash = ""; render(); });
+  document.querySelectorAll("[data-open-pid-comp]").forEach((b) => b.onclick = () => { if (window.CMMSPID) window.CMMSPID.openComponent(b.dataset.openPidDiagram, b.dataset.openPidComp); });
   bindImportCenter();
   bindDirectorySync();
   document.querySelectorAll("[data-user-teams]").forEach((inp) => inp.onchange = () => saveUserHandle(Number(inp.dataset.userTeams), "teams_email", inp.value));
