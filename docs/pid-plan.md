@@ -44,3 +44,8 @@
   - Timestamped **Recorded State History** with clickable photo thumbnails
   - **Linked Work Orders** list, quick Create Work Order, and Link Existing Work Order
 - Work Orders list/detail displays linked P&ID valve tags with click-through back to the P&ID view.
+
+## Update: manual LOTO lists, unique tags, JSON export/import
+- Migration V9: manual LOTO record tables (`loto_lists` per asset, `loto_points`, `loto_point_logs`, `loto_point_log_photos`, `loto_list_work_orders`) and a unique index on `(diagram_id, tag COLLATE NOCASE)`. Existing duplicate tags are suffixed.
+- Manual LOTO list: the technician picks isolation points by hand from P&ID components or types free-text points, and records lock state, lock/tag number, who, when, note, and photos. History is kept. Lists link to work orders. The UI banner says it is a manual record, not a safety system, and the site's own procedure rules.
+- JSON exchange format `open-cmms-pid` version 1, keyed by component tag.
