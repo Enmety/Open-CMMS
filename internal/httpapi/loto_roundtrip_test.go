@@ -37,7 +37,7 @@ func TestManualLOTOAndExportImportRoundTrip(t *testing.T) {
 		_ = json.Unmarshal(data, &c)
 		comps = append(comps, c)
 	}
-	res, data := doJSON(t, srv, http.MethodPost, fmt.Sprintf("/api/pid/components/%d/state-logs", comps[0].ID), map[string]any{"recorded_state": "closed", "changed_by": "Justin", "note": "closed by hand"}, cookies)
+	res, data := doJSON(t, srv, http.MethodPost, fmt.Sprintf("/api/pid/components/%d/state-logs", comps[0].ID), map[string]any{"recorded_state": "closed", "changed_by": "Tech A", "note": "closed by hand"}, cookies)
 	if res.StatusCode != 201 {
 		t.Fatalf("state log: %d %s", res.StatusCode, data)
 	}
@@ -79,7 +79,7 @@ func TestManualLOTOAndExportImportRoundTrip(t *testing.T) {
 	}
 
 	res, data = multipartPost(t, srv, fmt.Sprintf("/api/loto/points/%d/logs", p1.ID), map[string]string{
-		"lock_state": "locked", "lock_number": "L-77", "changed_by": "Justin", "note": "Locked and tagged",
+		"lock_state": "locked", "lock_number": "L-77", "changed_by": "Tech A", "note": "Locked and tagged",
 	}, "photos", "lock.png", tinyPNG, cookies)
 	if res.StatusCode != 201 {
 		t.Fatalf("lock with photo: %d %s", res.StatusCode, data)
@@ -97,7 +97,7 @@ func TestManualLOTOAndExportImportRoundTrip(t *testing.T) {
 	if res.StatusCode != 400 || strings.Contains(string(data), "FOREIGN KEY") {
 		t.Fatalf("LOTO missing photo: %d %s", res.StatusCode, data)
 	}
-	res, data = doJSON(t, srv, http.MethodPost, fmt.Sprintf("/api/loto/points/%d/logs", p2.ID), map[string]any{"lock_state": "verified_zero_energy", "lock_number": "L-78", "changed_by": "Justin"}, cookies)
+	res, data = doJSON(t, srv, http.MethodPost, fmt.Sprintf("/api/loto/points/%d/logs", p2.ID), map[string]any{"lock_state": "verified_zero_energy", "lock_number": "L-78", "changed_by": "Tech A"}, cookies)
 	if res.StatusCode != 201 {
 		t.Fatalf("verify point 2: %d %s", res.StatusCode, data)
 	}

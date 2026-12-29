@@ -117,7 +117,7 @@ func TestPIDEndToEndAndPersistence(t *testing.T) {
 	var logBuf bytes.Buffer
 	lw := multipart.NewWriter(&logBuf)
 	_ = lw.WriteField("recorded_state", "locked_out")
-	_ = lw.WriteField("changed_by", "Justin")
+	_ = lw.WriteField("changed_by", "Tech A")
 	_ = lw.WriteField("note", "Closed and locked out for gasket replacement")
 	pfw, _ := lw.CreateFormFile("photos", "valve-lock.png")
 	_, _ = pfw.Write(tinyPNG)
