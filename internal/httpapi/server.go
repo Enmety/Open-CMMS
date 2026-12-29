@@ -204,6 +204,22 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/work-orders/{id}/pid-components", s.auth(s.listWorkOrderPIDComponents))
 	s.mux.HandleFunc("GET /api/pid/work-order-links", s.auth(s.listAllPIDWorkOrderLinks))
 
+	s.mux.HandleFunc("GET /api/loto/lists", s.auth(s.listLOTOLists))
+	s.mux.HandleFunc("POST /api/loto/lists", s.auth(s.createLOTOList))
+	s.mux.HandleFunc("GET /api/loto/lists/{id}", s.auth(s.getLOTOList))
+	s.mux.HandleFunc("PUT /api/loto/lists/{id}", s.auth(s.updateLOTOList))
+	s.mux.HandleFunc("DELETE /api/loto/lists/{id}", s.auth(s.deleteLOTOList))
+	s.mux.HandleFunc("POST /api/loto/lists/{id}/points", s.auth(s.addLOTOPoint))
+	s.mux.HandleFunc("POST /api/loto/lists/{id}/work-orders", s.auth(s.linkLOTOWorkOrder))
+	s.mux.HandleFunc("DELETE /api/loto/lists/{id}/work-orders/{woId}", s.auth(s.unlinkLOTOWorkOrder))
+	s.mux.HandleFunc("POST /api/loto/points/{id}/logs", s.auth(s.recordLOTOPointChange))
+	s.mux.HandleFunc("DELETE /api/loto/points/{id}", s.auth(s.deleteLOTOPoint))
+	s.mux.HandleFunc("GET /api/work-orders/{id}/loto-lists", s.auth(s.listWorkOrderLOTOLists))
+	s.mux.HandleFunc("GET /api/loto/work-order-links", s.auth(s.listAllLOTOWorkOrderLinks))
+
+	s.mux.HandleFunc("GET /api/pid/diagrams/{id}/export", s.auth(s.exportPIDDiagram))
+	s.mux.HandleFunc("POST /api/pid/import", s.auth(s.importPIDDiagram))
+
 	
 	s.mux.HandleFunc("GET /api/storage/info", s.auth(s.getStorageInfo))
 	s.mux.HandleFunc("POST /api/storage/open-imports", s.auth(s.openImportsFolder))
