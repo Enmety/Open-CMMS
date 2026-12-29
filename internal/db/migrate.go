@@ -229,7 +229,10 @@ func Migrate(sqlDB *sql.DB) error {
 	if err := migrateV6(sqlDB); err != nil {
 		return err
 	}
-	return migrateV7(sqlDB)
+	if err := migrateV7(sqlDB); err != nil {
+		return err
+	}
+	return migrateV8(sqlDB)
 }
 
 const schemaV2 = `
@@ -469,6 +472,87 @@ func migrateV7(sqlDB *sql.DB) error {
 	}
 	if n == 0 {
 		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (7, ?)`, time.Now().UTC().Format(time.RFC3339))
+		return err
+	}
+	return nil
+}
+
+
+const schemaV8 = `
+CREATE TABLE IF NOT EXISTS pid_diagrams (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  system_area TEXT NOT NULL DEFAULT '',
+  location_id INTEGER REFERENCES locations(id) ON DELETE SET NULL,
+  description TEXT NOT NULL DEFAULT '',
+  source_kind TEXT NOT NULL DEFAULT 'canvas',
+  image_filename TEXT NOT NULL DEFAULT '',
+  image_original_name TEXT NOT NULL DEFAULT '',
+  image_content_type TEXT NOT NULL DEFAULT '',
+  svg_markup TEXT NOT NULL DEFAULT '',
+  canvas_json TEXT NOT NULL DEFAULT '',
+  width INTEGER NOT NULL DEFAULT 1200,
+  height INTEGER NOT NULL DEFAULT 720,
+  created_by TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS pid_components (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  diagram_id INTEGER NOT NULL REFERENCES pid_diagrams(id) ON DELETE CASCADE,
+  asset_id INTEGER REFERENCES assets(id) ON DELETE SET NULL,
+  tag TEXT NOT NULL,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'valve',
+  x REAL NOT NULL DEFAULT 50,
+  y REAL NOT NULL DEFAULT 50,
+  recorded_state TEXT NOT NULL DEFAULT 'open',
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pid_components_diagram ON pid_components(diagram_id);
+CREATE INDEX IF NOT EXISTS idx_pid_components_asset ON pid_components(asset_id);
+
+CREATE TABLE IF NOT EXISTS pid_state_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  component_id INTEGER NOT NULL REFERENCES pid_components(id) ON DELETE CASCADE,
+  previous_state TEXT NOT NULL DEFAULT '',
+  recorded_state TEXT NOT NULL,
+  changed_by TEXT NOT NULL DEFAULT '',
+  changed_at TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_pid_state_logs_component ON pid_state_logs(component_id);
+
+CREATE TABLE IF NOT EXISTS pid_state_log_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  log_id INTEGER NOT NULL REFERENCES pid_state_logs(id) ON DELETE CASCADE,
+  photo_id INTEGER NOT NULL REFERENCES site_photos(id) ON DELETE CASCADE,
+  UNIQUE(log_id, photo_id)
+);
+
+CREATE TABLE IF NOT EXISTS pid_component_work_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  component_id INTEGER NOT NULL REFERENCES pid_components(id) ON DELETE CASCADE,
+  work_order_id INTEGER NOT NULL REFERENCES work_orders(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  UNIQUE(component_id, work_order_id)
+);
+CREATE INDEX IF NOT EXISTS idx_pid_cwo_wo ON pid_component_work_orders(work_order_id);
+`
+
+func migrateV8(sqlDB *sql.DB) error {
+	if _, err := sqlDB.Exec(schemaV8); err != nil {
+		return fmt.Errorf("migrate v8 pid tables: %w", err)
+	}
+	var n int
+	if err := sqlDB.QueryRow(`SELECT COUNT(*) FROM schema_migrations WHERE version = 8`).Scan(&n); err != nil {
+		return err
+	}
+	if n == 0 {
+		_, err := sqlDB.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES (8, ?)`, time.Now().UTC().Format(time.RFC3339))
 		return err
 	}
 	return nil

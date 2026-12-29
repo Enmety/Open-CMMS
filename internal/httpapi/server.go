@@ -26,7 +26,7 @@ import (
 
 // AppVersion is the user-facing release label printed at startup.
 // Override at link time with: -ldflags "-X open-cmms/internal/httpapi.AppVersion=1.4.1"
-var AppVersion = "1.4.1"
+var AppVersion = "1.5.0"
 
 const cookieName = "cmms_session"
 
@@ -54,6 +54,7 @@ func New(st *store.Store, secureCookies bool, dataDir string) *Server {
 	_ = os.MkdirAll(filepath.Join(dataDir, "photos"), 0o755)
 	_ = os.MkdirAll(filepath.Join(dataDir, "files"), 0o755)
 	_ = os.MkdirAll(filepath.Join(dataDir, "avatars"), 0o755)
+	_ = os.MkdirAll(filepath.Join(dataDir, "pid"), 0o755)
 	layout, _ := config.EnsureImportsLayout(dataDir, "")
 	s := &Server{Store: st, Secure: secureCookies, DataDir: dataDir, ImportsDir: layout.ImportsDir, mux: http.NewServeMux(), limit: newLoginLimiter()}
 	s.routes()
@@ -186,6 +187,22 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/photos", s.auth(s.uploadPhoto))
 	s.mux.HandleFunc("PUT /api/photos/{id}", s.auth(s.updatePhoto))
 	s.mux.HandleFunc("GET /api/photos/{id}/file", s.auth(s.photoFile))
+	s.mux.HandleFunc("GET /api/pid/diagrams", s.auth(s.listPIDDiagrams))
+	s.mux.HandleFunc("POST /api/pid/diagrams", s.auth(s.createPIDDiagram))
+	s.mux.HandleFunc("GET /api/pid/diagrams/{id}", s.auth(s.getPIDDiagram))
+	s.mux.HandleFunc("PUT /api/pid/diagrams/{id}", s.auth(s.updatePIDDiagram))
+	s.mux.HandleFunc("DELETE /api/pid/diagrams/{id}", s.auth(s.deletePIDDiagram))
+	s.mux.HandleFunc("POST /api/pid/diagrams/{id}/image", s.auth(s.uploadPIDDiagramImage))
+	s.mux.HandleFunc("GET /api/pid/diagrams/{id}/image", s.auth(s.servePIDDiagramImage))
+	s.mux.HandleFunc("POST /api/pid/diagrams/{id}/components", s.auth(s.createPIDComponent))
+	s.mux.HandleFunc("GET /api/pid/components/{id}", s.auth(s.getPIDComponent))
+	s.mux.HandleFunc("PUT /api/pid/components/{id}", s.auth(s.updatePIDComponent))
+	s.mux.HandleFunc("DELETE /api/pid/components/{id}", s.auth(s.deletePIDComponent))
+	s.mux.HandleFunc("POST /api/pid/components/{id}/state-logs", s.auth(s.createPIDStateLog))
+	s.mux.HandleFunc("POST /api/pid/components/{id}/work-orders", s.auth(s.linkOrCreatePIDWorkOrder))
+	s.mux.HandleFunc("DELETE /api/pid/components/{id}/work-orders/{woId}", s.auth(s.unlinkPIDWorkOrder))
+	s.mux.HandleFunc("GET /api/work-orders/{id}/pid-components", s.auth(s.listWorkOrderPIDComponents))
+	s.mux.HandleFunc("GET /api/pid/work-order-links", s.auth(s.listAllPIDWorkOrderLinks))
 
 	
 	s.mux.HandleFunc("GET /api/storage/info", s.auth(s.getStorageInfo))
