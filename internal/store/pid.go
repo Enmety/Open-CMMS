@@ -2,11 +2,36 @@ package store
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 
 	"open-cmms/internal/models"
 )
+
+// ErrDuplicatePIDTag is returned when a tag is already used by another component on the same diagram.
+var ErrDuplicatePIDTag = errors.New("duplicate pid tag")
+
+// DuplicatePIDTagError carries the conflicting tag for a friendly API message.
+type DuplicatePIDTagError struct {
+	Tag string
+}
+
+func (e *DuplicatePIDTagError) Error() string {
+	return fmt.Sprintf("tag %q is already used on this diagram; each tag must be unique per diagram", e.Tag)
+}
+
+func (e *DuplicatePIDTagError) Unwrap() error { return ErrDuplicatePIDTag }
+
+func (s *Store) pidTagInUse(diagramID int64, tag string, excludeID int64) (bool, error) {
+	var n int
+	err := s.db().QueryRow(`SELECT COUNT(*) FROM pid_components WHERE diagram_id=? AND tag=? COLLATE NOCASE AND id<>?`, diagramID, tag, excludeID).Scan(&n)
+	return n > 0, err
+}
+
+func isUniqueViolation(err error) bool {
+	return err != nil && strings.Contains(strings.ToUpper(err.Error()), "UNIQUE CONSTRAINT FAILED")
+}
 
 func (s *Store) ListPIDDiagrams() ([]models.PIDDiagram, error) {
 	rows, err := s.db().Query(`
@@ -182,6 +207,11 @@ func (s *Store) CreatePIDComponent(c models.PIDComponent) (models.PIDComponent, 
 	if kind == "" {
 		kind = "valve"
 	}
+	if used, err := s.pidTagInUse(c.DiagramID, tag, 0); err != nil {
+		return c, err
+	} else if used {
+		return c, &DuplicatePIDTagError{Tag: tag}
+	}
 	state := strings.TrimSpace(c.RecordedState)
 	if state == "" {
 		state = models.PIDStateOpen
@@ -208,6 +238,9 @@ INSERT INTO pid_components(
 ) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
 		c.DiagramID, nullInt(c.AssetID), tag, name, kind, c.X, c.Y, state, c.Notes, ts, ts,
 	)
+	if isUniqueViolation(err) {
+		return c, &DuplicatePIDTagError{Tag: tag}
+	}
 	if err != nil {
 		return c, err
 	}
@@ -240,12 +273,20 @@ func (s *Store) UpdatePIDComponent(c models.PIDComponent) error {
 	if c.Y > 100 {
 		c.Y = 100
 	}
+	if used, err := s.pidTagInUse(c.DiagramID, tag, c.ID); err != nil {
+		return err
+	} else if used {
+		return &DuplicatePIDTagError{Tag: tag}
+	}
 	_, err := s.db().Exec(`
 UPDATE pid_components
 SET asset_id=?, tag=?, name=?, kind=?, x=?, y=?, notes=?, updated_at=?
 WHERE id=?`,
 		nullInt(c.AssetID), tag, name, kind, c.X, c.Y, c.Notes, now(), c.ID,
 	)
+	if isUniqueViolation(err) {
+		return &DuplicatePIDTagError{Tag: tag}
+	}
 	return err
 }
 

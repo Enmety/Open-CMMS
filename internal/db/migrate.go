@@ -232,7 +232,10 @@ func Migrate(sqlDB *sql.DB) error {
 	if err := migrateV7(sqlDB); err != nil {
 		return err
 	}
-	return migrateV8(sqlDB)
+	if err := migrateV8(sqlDB); err != nil {
+		return err
+	}
+	return migrateV9(sqlDB)
 }
 
 const schemaV2 = `

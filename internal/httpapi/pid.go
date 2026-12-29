@@ -3,6 +3,7 @@ package httpapi
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -14,7 +15,16 @@ import (
 
 	"open-cmms/internal/auth"
 	"open-cmms/internal/models"
+	"open-cmms/internal/store"
 )
+
+// pidWriteStatus maps a duplicate tag to HTTP 409 and other validation errors to 400.
+func pidWriteStatus(err error) int {
+	if errors.Is(err, store.ErrDuplicatePIDTag) {
+		return http.StatusConflict
+	}
+	return http.StatusBadRequest
+}
 
 func canManagePID(cu ctxUser) bool {
 	return cu.User.Permissions.ManageWorkOrders || cu.User.Role == string(auth.RoleAdmin)
@@ -74,34 +84,55 @@ func (s *Server) updatePIDDiagram(w http.ResponseWriter, r *http.Request, cu ctx
 		writeJSON(w, 404, map[string]string{"error": "not found"})
 		return
 	}
-	var in models.PIDDiagram
-	if err := readJSON(r, &in); err != nil {
+	// Partial update: only fields present in the JSON body change.
+	var raw map[string]json.RawMessage
+	if err := readJSON(r, &raw); err != nil {
 		writeJSON(w, 400, map[string]string{"error": "invalid json"})
 		return
 	}
-	if strings.TrimSpace(in.Name) != "" {
+	var in models.PIDDiagram
+	buf, _ := json.Marshal(raw)
+	if err := json.Unmarshal(buf, &in); err != nil {
+		writeJSON(w, 400, map[string]string{"error": "invalid json"})
+		return
+	}
+	has := func(k string) bool { _, ok := raw[k]; return ok }
+	if has("name") && strings.TrimSpace(in.Name) != "" {
 		existing.Name = in.Name
 	}
-	existing.SystemArea = in.SystemArea
-	existing.LocationID = in.LocationID
-	existing.Description = in.Description
-	if strings.TrimSpace(in.SourceKind) != "" {
+	if has("system_area") {
+		existing.SystemArea = in.SystemArea
+	}
+	if has("location_id") {
+		if in.LocationID != nil && *in.LocationID > 0 {
+			var n int
+			if err := s.Store.DB.QueryRow(`SELECT COUNT(*) FROM locations WHERE id=?`, *in.LocationID).Scan(&n); err != nil || n == 0 {
+				writeJSON(w, 400, map[string]string{"error": fmt.Sprintf("location %d not found", *in.LocationID)})
+				return
+			}
+		}
+		existing.LocationID = in.LocationID
+	}
+	if has("description") {
+		existing.Description = in.Description
+	}
+	if has("source_kind") && strings.TrimSpace(in.SourceKind) != "" {
 		existing.SourceKind = in.SourceKind
 	}
-	if in.SVGMarkup != "" || in.SourceKind == "svg" {
+	if has("svg_markup") {
 		existing.SVGMarkup = in.SVGMarkup
 	}
-	if in.CanvasJSON != "" || in.SourceKind == "canvas" {
+	if has("canvas_json") {
 		existing.CanvasJSON = in.CanvasJSON
 	}
-	if in.Width > 0 {
+	if has("width") && in.Width > 0 {
 		existing.Width = in.Width
 	}
-	if in.Height > 0 {
+	if has("height") && in.Height > 0 {
 		existing.Height = in.Height
 	}
 	if err := s.Store.UpdatePIDDiagram(existing); err != nil {
-		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		writeJSON(w, 400, map[string]string{"error": friendlyDBError(err)})
 		return
 	}
 	s.audit(cu, "update", "pid_diagram", existing.ID, existing.Name)
@@ -244,17 +275,37 @@ func (s *Server) createPIDComponent(w http.ResponseWriter, r *http.Request, cu c
 		writeJSON(w, 404, map[string]string{"error": "diagram not found"})
 		return
 	}
-	var in models.PIDComponent
+	var in struct {
+		models.PIDComponent
+		X *float64 `json:"x"`
+		Y *float64 `json:"y"`
+	}
 	if err := readJSON(r, &in); err != nil {
 		writeJSON(w, 400, map[string]string{"error": "invalid json"})
 		return
 	}
-	in.DiagramID = diagramID
-	comp, err := s.Store.CreatePIDComponent(in)
+	comp := in.PIDComponent
+	// A missing position defaults to the center, matching the schema default of 50.
+	comp.X, comp.Y = 50, 50
+	if in.X != nil {
+		comp.X = *in.X
+	}
+	if in.Y != nil {
+		comp.Y = *in.Y
+	}
+	if comp.AssetID != nil && *comp.AssetID > 0 {
+		if _, err := s.Store.AssetByID(*comp.AssetID); err != nil {
+			writeJSON(w, 400, map[string]string{"error": fmt.Sprintf("asset %d not found", *comp.AssetID)})
+			return
+		}
+	}
+	comp.DiagramID = diagramID
+	created, err := s.Store.CreatePIDComponent(comp)
 	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		writeJSON(w, pidWriteStatus(err), map[string]string{"error": friendlyDBError(err)})
 		return
 	}
+	comp = created
 	s.audit(cu, "create", "pid_component", comp.ID, comp.Tag)
 	writeJSON(w, 201, comp)
 }
@@ -313,12 +364,18 @@ func (s *Server) updatePIDComponent(w http.ResponseWriter, r *http.Request, cu c
 	if strings.TrimSpace(in.Kind) != "" {
 		existing.Kind = in.Kind
 	}
+	if in.AssetID != nil && *in.AssetID > 0 {
+		if _, err := s.Store.AssetByID(*in.AssetID); err != nil {
+			writeJSON(w, 400, map[string]string{"error": fmt.Sprintf("asset %d not found", *in.AssetID)})
+			return
+		}
+	}
 	existing.AssetID = in.AssetID
 	existing.X = in.X
 	existing.Y = in.Y
 	existing.Notes = in.Notes
 	if err := s.Store.UpdatePIDComponent(existing); err != nil {
-		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		writeJSON(w, pidWriteStatus(err), map[string]string{"error": friendlyDBError(err)})
 		return
 	}
 	s.audit(cu, "update", "pid_component", existing.ID, existing.Tag)
@@ -455,6 +512,10 @@ func (s *Server) createPIDStateLog(w http.ResponseWriter, r *http.Request, cu ct
 		changedAt = in.ChangedAt
 		note = in.Note
 		photoIDs = in.PhotoIDs
+		if missing := s.missingPhotoID(photoIDs); missing != 0 {
+			writeJSON(w, 400, map[string]string{"error": fmt.Sprintf("photo %d not found", missing)})
+			return
+		}
 	}
 
 	if strings.TrimSpace(changedBy) == "" {
@@ -466,7 +527,7 @@ func (s *Server) createPIDStateLog(w http.ResponseWriter, r *http.Request, cu ct
 	}
 	entry, err := s.Store.CreatePIDStateLog(comp.ID, recordedState, changedBy, changedAt, note, photoIDs)
 	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		writeJSON(w, 400, map[string]string{"error": friendlyDBError(err)})
 		return
 	}
 	s.audit(cu, "state_log", "pid_component", comp.ID, fmt.Sprintf("%s -> %s", entry.PreviousState, entry.RecordedState))
